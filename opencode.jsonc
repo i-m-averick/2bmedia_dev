@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "opencode/muse-ember-1.1-free",
+  "model": "omniroute/opencode-smart",
   "default_agent": "project-orchestrator",
   "permissions": [
     { "action": "read", "resource": "*.env", "effect": "deny" },
