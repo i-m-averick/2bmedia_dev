@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+reviews/
+data/*.db-shm
+data/*.db-wal
+bun.lock
+*.log
+.DS_Store

@@ -1,0 +1,79 @@
+PROJECT HANDOFF - 2B MEDIA SCHOOL (RUBINDEN GROUP SRL)
+Status snapshot for engineering and AI agent continuity.
+Last updated: 2026-12-09
+Primary agent architecture file: AGENTS.md
+
+CURRENT PROJECT STATUS
+Build status: npm run lint (tsc --noEmit) and npm run build (vite build) pass cleanly with zero errors.
+E2E status: Playwright end-to-end suite passed across /, /ro, /en, /ru, /ro/courses/:slug, /ro/news/:slug, /ro/legal/:slug, 404, enrollment lead submission, and /admin (login + all 10 tabs + drag-and-drop sorting + site text/contact editing + GDPR delete) at 375x812, 768x1024, and 1440x900 with 0 console errors, 0 failed network requests, 0 broken images, and 0 horizontal overflows.
+
+RECENT UPDATES (2026-12-09)
+Admin UX and Responsive Layouts:
+  Renamed CRM tab from Лиды Mini-CRM to Заявки across navigation, summaries, empty states, drawer, and Telegram settings.
+  Fixed Flexbox overflow in AdminDashboard.tsx (min-w-0 w-full overflow-x-hidden) and responsive filter grids across tabs so scrollWidth equals innerWidth at 375px, 768px, and 1440px.
+  Implemented dual responsive views across all list sections (Заявки, Новости, Курсы, FAQ, Пользователи, Журнал аудита): semantic HTML tables on desktop/tablet (md+) and adaptive card blocks on mobile (< md).
+Multilingual Admin Display (RU Primary):
+  Added MultilangTitleCell.tsx rendering RU title primarily alongside compact RO and EN lines in Courses, News, and FAQ lists.
+  Defaulted language selectors and editor tabs across Courses, News, FAQ, SEO, Content, and CRM course lookups to Russian first.
+Drag-and-Drop Reordering:
+  Added order_index to news table (server/db.ts) and transactional PUT /api/admin/{courses,news,faqs}/reorder endpoints in server.ts.
+  Created useDragReorder.ts hook providing HTML5 row/card drag-and-drop sorting plus accessible Up/Down step controls in AdminCoursesTab, AdminNewsTab, and AdminFaqTab, syncing order immediately to public endpoints.
+Full Website Text, Contacts, and Legal Editor:
+  Expanded GET/PUT /api/public/content and /api/admin/settings/content to store sanitized site_texts_{ro,en,ru}, legal_docs_{ro,en,ru}, site_contact_phone, site_contact_email, and site_brand_subline.
+  Created src/lib/siteContentContext.tsx and wired all public sections and pages (App.tsx, BrandMark, Header, Hero, AboutSection, CoursesSection, TeachersSection, NewsSection, EnrollmentSection, FaqSection, Footer, SubPages, MobileCtaBar, CookieConsentBanner) to dynamic overrides.
+  Rebuilt AdminContentTab.tsx into 8 structured sections covering every visible string, phone/email/subline, and all 6 legal documents across RU, RO, and EN with live refresh on return to site.
+Cloud Run and AI Studio Publish Compatibility:
+  Fixed production container startup crash in server/bootstrap-env.ts when SESSION_SECRET or ADMIN_SETUP_TOKEN env vars are unset in Cloud Run (now falls back to a cryptographically generated secret persisted in SQLite app_settings).
+  Moved tsx into runtime dependencies in package.json, lazy-loaded Vite only in development in server.ts, added JSON 404 fallback for unknown /api routes, and updated Dockerfile runtime CMD to ./node_modules/.bin/tsx with dynamic PORT healthcheck.
+Public UX, SEO Breadcrumbs, Phone Input, and First-Run Admin Setup:
+  Updated switchLang and page route transitions in App.tsx to strip section hashes, unlock mobile drawer overflow first in Header.tsx, and immediately scroll to top (behavior: instant) without smooth-scrolling upward.
+  Placed id="form" with scroll-mt-2 directly on the enrollment form card container inside EnrollmentSection.tsx and removed premature focus interruption in handleSelectCourseForForm so desktop and mobile CTAs land cleanly at 84px right below the 64px header.
+  Extracted reusable EnrollmentForm and added EnrollmentModal so CTA buttons across internal pages and CourseDetailPage open the exact enrollment form in a modal without leaving the page.
+  Added visible Breadcrumbs navigation to CourseDetailPage, NewsDetailPage, and LegalPage matching the Schema.org BreadcrumbList JSON-LD levels.
+  Restricted MobileCtaBar to the home page only and revealed it strictly when scrolled below the #hero section.
+  Replaced hardcoded 6-country list with InternationalPhoneField.tsx built on react-international-phone (218 countries, searchable selector, Unicode emoji flags) + libphonenumber-js E.164 normalization.
+  Disabled pinch/double-tap and mobile input auto-zoom across public site and admin in index.html and src/index.css.
+  Simplified first-run /admin setup (/api/admin/auth/setup + AdminAuth.tsx): tokenless atomic first-admin creation when users count is zero (enforces ADMIN_SETUP_TOKEN only if explicitly set >= 32 chars).
+
+EARLIER MILESTONES (2026-12-08)
+Admin auth CSRF fix in server.ts and safe JSON helpers in src/lib/adminApi.ts.
+Direct Romanian landing at / without redirect to /ro; full SEO meta/OG/Twitter/robots/sitemap/JSON-LD + AdminSeoTab.
+Repository cleanup of unused assets, reports, and packages; modularization of AdminCmsTabs into separate files.
+
+CLEAN STATE SNAPSHOT FOR HANDOFF
+Active files audited: 52 source and config files verified active with zero unreferenced components and zero unused npm dependencies.
+Seeded database state (data/school.db): 0 users (ready for first-run admin setup), 4 active courses, 15 news articles, 10 FAQs, 0 test leads.
+Environment variables (.env.example): 31 keys documented; only PORT=3000 is required to run in Cloud Run / AI Studio (all integration, analytics, SMTP, Telegram, Turnstile, and token overrides are optional).
+
+PENDING INFRASTRUCTURE ITEMS (REQUIRE EXTERNAL CREDENTIALS)
+Production VPS deployment: Oracle Cloud VPS / Docker Compose + Caddy stack is ready in docker-compose.prod.yml and scripts/deploy-oracle.mjs; requires target domain DNS A record, SSH access, and .env secrets.
+Optional integrations: Turnstile CAPTCHA keys, SMTP server credentials, Telegram bot token/chat ID (also configurable at runtime in Admin -> Telegram), GA4 / Google Ads / Meta Pixel IDs.
+
+CORE USER FLOWS AND NAVIGATION ORDER
+Public home sections (synced across Header, Footer, and IntersectionObserver in App.tsx):
+1. Hero (top)
+2. #about (AboutSection)
+3. #courses (CoursesSection)
+4. #teachers (TeachersSection)
+5. #news (NewsSection)
+6. #form (EnrollmentSection)
+7. #faq (FaqSection)
+8. #contacts (Footer)
+
+Admin tabs (/admin, Role-gated UI, Russian primary):
+1. crm - Заявки (AdminCrmTab - all authenticated roles; GDPR delete restricted to admin)
+2. news - Новости (AdminNewsTab - admin, editor; desktop table / mobile cards + DnD)
+3. courses - Курсы (AdminCoursesTab - admin, editor; desktop table / mobile cards + DnD)
+4. faq - FAQ (AdminFaqTab - admin, editor; desktop table / mobile cards + DnD)
+5. seo - SEO настройки (AdminSeoTab - admin, editor)
+6. socials - Соцсети (AdminSocialsTab - write access admin only)
+7. telegram - Telegram (AdminTelegramTab - write access admin only)
+8. users - Пользователи (AdminUsersTab - admin only; desktop table / mobile cards)
+9. content - Тексты сайта (AdminContentTab - admin, editor; full UI/contacts/legal editor)
+10. audit - Журнал аудита (AdminAuditTab - read-only log; desktop table / mobile cards)
+
+VERIFICATION COMMANDS
+npm run lint
+npm run build
+node scripts/ux_review.mjs
+bash scripts/seed.sh

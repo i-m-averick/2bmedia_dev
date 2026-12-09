@@ -1,0 +1,31 @@
+services:
+  app:
+    build: .
+    container_name: 2b_media_school_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./public/uploads:/app/public/uploads
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: 2b_caddy
+    profiles: ["prod"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command: caddy reverse-proxy --from ${DOMAIN:-2bmediaschool.md} --to app:3000
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,31 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - VITE_TURNSTILE_SITE_KEY=${VITE_TURNSTILE_SITE_KEY:-}
+        - VITE_PUBLIC_PREVIEW_MODE=true
+    container_name: 2b_media_school_preview
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PUBLIC_PREVIEW_MODE=true
+      - APP_STORAGE_DIR=/var/lib/2b-preview
+      - PREVIEW_ACCESS_USER=${PREVIEW_ACCESS_USER}
+      - PREVIEW_ACCESS_PASSWORD=${PREVIEW_ACCESS_PASSWORD}
+    volumes:
+      - preview_data:/var/lib/2b-preview
+      - preview_uploads:/app/public/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  preview_data:
+  preview_uploads:

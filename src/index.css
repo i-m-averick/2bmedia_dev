@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: "Onest Variable", "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --brand-red: #E43232;
+    --brand-red-hover: #F04444;
+    --bg-canvas: #0A0A0A;
+    --bg-surface: #131316;
+    --bg-subtle: #252528;
+    --ink-primary: #FAFAFA;
+    --ink-secondary: #D4D4D8;
+    --ink-muted: #B0B0B5;
+    --border-hairline: #242429;
+    --input-border: #303036;
+    --accent-surface: #313135;
+    --glass-bg: rgba(20, 20, 25, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.75rem;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    color-scheme: dark;
+    touch-action: manipulation;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .scroll-reveal-item {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+/* Subtle reveal on scroll for cards (no layout shift, 1-shot, disconnect) */
+.scroll-reveal-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal-item.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dark-first glass card & hero ambient lighting matching Brand Guidelines */
+.glass-card {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+.hero-bg {
+  background-color: #0A0A0A;
+}
+
+.hero-gradients {
+  background-image:
+    radial-gradient(ellipse 68% 58% at 15% 28%, rgba(228, 50, 50, 0.2), transparent 72%),
+    radial-gradient(ellipse 60% 65% at 86% 22%, rgba(59, 130, 246, 0.18), transparent 72%),
+    radial-gradient(ellipse 75% 55% at 50% 98%, rgba(139, 92, 246, 0.16), transparent 72%);
+}
+
+@keyframes hero-drift-red {
+  0% { transform: translate3d(0%, 0%, 0) scale(0.95); opacity: 0.72; }
+  50% { transform: translate3d(14%, 10%, 0) scale(1.14); opacity: 1; }
+  100% { transform: translate3d(6%, 22%, 0) scale(1.02); opacity: 0.82; }
+}
+
+@keyframes hero-drift-blue {
+  0% { transform: translate3d(0%, 0%, 0) scale(1.05); opacity: 0.75; }
+  50% { transform: translate3d(-15%, 12%, 0) scale(0.92); opacity: 0.98; }
+  100% { transform: translate3d(-6%, 24%, 0) scale(1.15); opacity: 0.8; }
+}
+
+@keyframes hero-drift-violet {
+  0% { transform: translate3d(-6%, 0%, 0) scale(0.94); opacity: 0.68; }
+  50% { transform: translate3d(6%, -10%, 0) scale(1.12); opacity: 0.95; }
+  100% { transform: translate3d(0%, -4%, 0) scale(1); opacity: 0.76; }
+}
+
+.hero-orb-red {
+  position: absolute;
+  top: -12%;
+  left: -8%;
+  width: 62%;
+  height: 68%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at center, rgba(228, 50, 50, 0.44) 0%, rgba(228, 50, 50, 0.16) 45%, transparent 72%);
+  filter: blur(40px);
+  will-change: transform, opacity;
+  animation: hero-drift-red 9s ease-in-out infinite alternate;
+}
+
+.hero-orb-blue {
+  position: absolute;
+  top: -10%;
+  right: -8%;
+  width: 60%;
+  height: 68%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at center, rgba(59, 130, 246, 0.4) 0%, rgba(59, 130, 246, 0.14) 45%, transparent 72%);
+  filter: blur(42px);
+  will-change: transform, opacity;
+  animation: hero-drift-blue 11s ease-in-out infinite alternate;
+}
+
+.hero-orb-violet {
+  position: absolute;
+  bottom: -18%;
+  left: 20%;
+  width: 60%;
+  height: 55%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at center, rgba(139, 92, 246, 0.28) 0%, rgba(228, 50, 50, 0.1) 48%, transparent 74%);
+  filter: blur(44px);
+  will-change: transform, opacity;
+  animation: hero-drift-violet 13s ease-in-out infinite alternate;
+}
+
+.hero-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 25%, transparent 88%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 25%, transparent 88%);
+}
+
+.hero-vignette {
+  background: linear-gradient(to bottom, rgba(10, 10, 10, 0.35), transparent 45%, #0A0A0A 100%);
+}
+
+@keyframes seq-step {
+  0% { opacity: 0; transform: scale(0.45) rotate(-30deg); }
+  25%, 72% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.5) rotate(24deg); }
+}
+
+@keyframes hero-logo-enter {
+  0% { opacity: 0; transform: scale(0.72) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-seq-1 { animation: seq-step 0.65s ease-in-out 0s both; }
+.animate-seq-2 { animation: seq-step 0.65s ease-in-out 0.55s both; }
+.animate-seq-3 { animation: seq-step 0.65s ease-in-out 1.1s both; }
+.animate-seq-4 { animation: seq-step 0.65s ease-in-out 1.65s both; }
+.animate-hero-logo-enter { animation: hero-logo-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) 2.25s both; }
+
+/* Dark public site Tiptap content styling */
+.tiptap-prose h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  color: #FAFAFA;
+}
+
+.tiptap-prose h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #FAFAFA;
+}
+
+.tiptap-prose p {
+  margin-bottom: 1rem;
+  line-height: 1.7;
+  color: #D4D4D8;
+}
+
+.tiptap-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+  color: #D4D4D8;
+}
+
+.tiptap-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+  color: #D4D4D8;
+}
+
+.tiptap-prose li {
+  margin-bottom: 0.4rem;
+  line-height: 1.6;
+}
+
+.tiptap-prose a {
+  color: #F87171;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tiptap-prose blockquote {
+  border-top: 1px solid #242429;
+  border-bottom: 1px solid #242429;
+  padding: 1rem 0;
+  margin: 1.25rem 0;
+  font-style: italic;
+  color: #B0B0B5;
+}
+
+/* Light theme Tiptap inside Admin CMS */
+.admin-editor .ProseMirror {
+  outline: none;
+  min-height: 180px;
+  color: #14161F;
+}
+
+.admin-editor h2,
+.admin-editor h3 {
+  color: #14161F;
+}
+
+.admin-editor p,
+.admin-editor ul,
+.admin-editor ol,
+.admin-editor li,
+.admin-editor blockquote {
+  color: #14161F;
+}
+
+.ProseMirror {
+  outline: none;
+  min-height: 180px;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  color: #6B7280;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}

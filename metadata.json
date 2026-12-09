@@ -1,0 +1,6 @@
+{
+  "name": "2B Media School",
+  "description": "Multilingual media production school platform, lead capture system, and full-featured mini-CRM for Rubinden Group SRL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
