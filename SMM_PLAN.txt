@@ -1,0 +1,125 @@
+SMM AUTOMATION PLAN - 2B MEDIA SCHOOL
+Дата: 2026-12-09. Статус: утверждён, ожидает действий пользователя (создание профилей и доступов).
+Сеть: YouTube, Instagram, TikTok, Telegram-канал. Принцип: максимум автоматизации; пользователь создаёт профили и выдаёт доступы, остальное делает сервис.
+
+
+1. ЧТО МОЖЕТ КАЖДАЯ СЕТЬ ПО ОФИЦИАЛЬНЫМ API (проверено, декабрь 2026)
+
+TELEGRAM (канал + уведомления)
+- Bot API: полный контроль. Бот-администратор канала постит тексты, фото, видео, документы.
+- Лимитов для нас нет (одна рассылка в час на канал разрешена API, на самом деле лимиты мягкие).
+- В проекте уже есть: server/notifications.ts (уведомления по заявкам, автопостинг новостей в канал),
+  AdminTelegramTab, переменные .env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_CHANNEL_ENABLED, TELEGRAM_CHANNEL_ID.
+- Блокеров нет. Это первая и самая быстрая сеть для полной автоматизации.
+
+INSTAGRAM (Reels, карусели, фото)
+- Только профессиональные аккаунты (Business или Creator). Личные не поддерживаются.
+- Meta developer app (Business type) + product "Instagram Login" (Business Login for Instagram).
+  Для своего аккаунта достаточно Development-режима: пользователь добавляет себя в testers,
+  генерирует long-lived token из App Dashboard. App Review нужен только для чужих аккаунтов/продукта.
+- Токены: long-lived 60 дней; нужно автообновление раз в 20-30 дней (cron в сервере, реализуем).
+- Публикация: два вызова - создание media container (image_url или video_url, HTTPS-URL) + media_publish,
+  перед публикацией подождать status=FINISHED.
+- Лимиты: планировать на 50 публикаций API в 24ч (доки Meta противоречат: 50 или 100; проверяем
+  GET content_publishing_limit на реальном аккаунте при первом тесте). Reels: 3 сек - 15 мин, до 300 МБ.
+  Карусель: до 10-20 слайдов (уточним тестом). Caption до 2200 символов.
+- Медиа нужны по публичному HTTPS-URL: у нас /uploads/* отдаётся публично - достаточно.
+
+TIKTOK (видео)
+- Developer-аккаунт на developers.tiktok.com (бизнес-почта; личные аккаунты не подходят).
+- App + scopes: video.upload, video.publish, user.info.basic. Доступ к Content Posting API даёт ТОЛЬКО
+  ручное ревью/аудит TikTok (заявка с описанием use-case и privacy policy; обычно 5-10 рабочих дней).
+- ДО аудита: клиент может постить максимум 5 пользователей в 24ч, и только в private/self-only
+  (посты видны только владельцу - публичные только после аудита и смены поста на Everyone).
+- Access token живёт 24 часа - нужен cron автообновления через refresh token (refresh token - 365 дней).
+- Лимиты: ~15 direct-post постов в день на аккаунт, 6 init-запросов в минуту. Видео MP4 до 1 ГБ.
+- Коммерческий контент требует флага commercial disclosure - школьный контент это коммерческий, выставим.
+
+YOUTUBE (видео, включая 4K 60fps)
+- Google Cloud project + YouTube Data API v3 + OAuth client (desktop). Авторизация через наш OAuth-линк.
+- Квота: videos.insert - свой бакет 100 вызовов/день на проект (с 01.06.2026) - для одного канала более чем достаточно.
+- Важно: с 02.11.2026 uploads из unverified-проектов НЕ блокируются в private - публикуем сразу public.
+- Файл: MP4, 4K 60fps поддерживается (YouTube), до 256 ГБ.
+
+2. АРХИТЕКТУРА АВТОМАТИЗАЦИИ В ПРОЕКТЕ (реализуем после получения доступов)
+
+- server/social/ - клиенты сетей (telegram, instagram, tiktok, youtube) + общий posting service:
+  очередь публикаций, ретраи, idempotency-ключи, аудит-лог в audit_logs.
+- Новая таблица social_posts: id, network, content_type, status (queued|sent|failed|dry_run),
+  payload_json, external_id, error, scheduled_at, created_at.
+- app_settings: social_* (каденс, шаблоны captions, включённость сети, режим dry-run).
+- Планировщик внутри серверного процесса (setInterval-луп, без новых зависимостей):
+  - автообновление токенов (IG 60 дней, TikTok 24 часа, YouTube refresh),
+  - отправка по расписанию, автопостинг новых новостей в Telegram-канал.
+- Админка: новая вкладка "SMM" в AdminDashboard: очередь и статусы, ручная публикация,
+  тестовый пост на сеть, включение/выключение сети, переключатель DRY-RUN.
+- Безопасность: все секреты только в .env (не в БД и не в Git), admin-авторизация на всех endpoint,
+  rate limiting, server-side валидация, dry-run по умолчанию до первого успешного тест-поста.
+- Контентный конвейер: источник - статьи новостей (15 в сиде, добавляем через CMS),
+  шаблоны captions на RO/EN/RU, медиа из /uploads (админ-загрузка) или генерация
+  (изображения generate_image, короткие видео generate_video - фазово).
+- Рекомендуемый каденс (конфигурируется в админке): Telegram - ежедневно (новости),
+  Instagram - 1-2 поста/день, TikTok - 1-3 в день (ежечасно не рекомендуется: алгоритмы
+  снижают охват, лимит сети ~15/день), YouTube - 1-2 загрузки/нед (обзоры курсов, реклама, behind the scenes).
+
+3. ЧТО ТРЕБУЕТСЯ ОТ ПОЛЬЗОВАТЕЛЯ (то, что нельзя сделать автоматически)
+
+Общее
+- URL созданных профилей: YouTube, Instagram, TikTok + username Telegram-канала.
+
+Telegram (10-15 минут)
+a. @BotFather -> /newbot -> получить token бота.
+b. Добавить бота администратором в канал (права: публикация сообщений).
+c. Значения в .env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (= @username канала или -100... id),
+   TELEGRAM_CHANNEL_ENABLED=true, TELEGRAM_CHANNEL_ID.
+
+Instagram (~30 минут)
+a. Аккаунт -> переключить в Creator (Settings -> Account type -> Professional/Creator).
+b. Создать Facebook Page и подключить её к Instagram-аккаунту (Settings -> Connected accounts)
+   - нужно для Facebook Login-маршрута; при Instagram Login-маршруте страница не обязательна.
+c. developers.facebook.com -> создать app типа "Business", подключить product
+   "Instagram Login" (и/или "Facebook Login + Instagram API").
+d. Добавить свой аккаунт в Testers; в App Dashboard -> Instagram -> Generate token
+   (получится long-lived на 60 дней).
+e. Значения в .env: IG_APP_ID, IG_APP_SECRET, IG_ACCESS_TOKEN (long-lived), при FB-маршруте также IG_PAGE_ID.
+   App Review не нужен, пока постим только в свой аккаунт.
+
+TikTok (~45 минут + ожидание аудита)
+a. developers.tiktok.com -> зарегистрировать developer-аккаунт (бизнес-почта), создать app.
+b. В app запросить product "Content Posting API", scopes video.upload, video.publish, user.info.basic;
+   в use-case описать: официальная страница школы, автопубликация контента; privacy policy =
+   /ru/legal/privacy-policy (ссылку подготовим).
+c. Авторизовать свой TikTok-аккаунт (OAuth-линк выгрузим, пользователь подтверждает в браузере).
+d. TikTok-аккаунт перевести в Professional-режим (в приложении: Settings -> Account -> Switch to Professional).
+e. Значения в .env: TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET, TIKTOK_ACCESS_TOKEN, TIKTOK_REFRESH_TOKEN, TIKTOK_OG_ID.
+f. Подать app на production-аудит (заявку заполним по шаблону, пользователь подтверждает).
+   До аудита - только private-тесты, после - публичная публикация.
+
+YouTube (~20 минут)
+a. Создать/подтвердить канал.
+b. console.cloud.google.com -> новый проект -> включить "YouTube Data API v3" ->
+   OAuth consent screen (External) -> создать OAuth Client (Desktop) -> скачать JSON.
+c. Подключить API Key (для чтения данных канала).
+d. Значения в .env: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (из OAuth-линка,
+   выдадим пользователю), YT_CHANNEL_ID, YT_API_KEY.
+
+ВАЖНО: секреты (токены, ключи) пользователь кладёт сам в .env на сервере - шаблон
+.env.example с именами переменных подготовим. В чат и в Git секреты не попадают.
+
+4. ПОРЯДОК И ЗАВИСИМОСТИ (фазы)
+
+Фаза 0 (пользователь, ~2-3 часа суммарно): создать всё из пункта 3, заполнить .env.
+Фаза 1: Telegram - завершить автопостинг новостей в канал + уведомления (базис уже есть).
+Фаза 2: Instagram - сервис, автообновление токена, контент-шаблоны, dry-run -> тест -> автопостинг.
+Фаза 3: TikTok - сервис + dry-run/pivate-тесты сразу, публичная публикация после аудита
+   (идёт параллельно, не блокирует фазы 1-2).
+Фаза 4: YouTube - загрузка 4K-роликов (реклама/материалы), привязка к новостям и курсам.
+Фаза 5: контент-план на 30 дней, шаблоны, мониторинг охвата (метрики - отдельно по мере надобности).
+Каждая фаза: dry-run по умолчанию, один тест-пост на сети, затем автоматизация по расписанию.
+
+5. РИСКИ И ЗАМЕЧАНИЯ
+- TikTok-аудит - единственная зависимость от внешнего одобрения (5-10 дней); до него только private.
+- Instagram: лимит 50-100 постов/24ч - наш каденс (1-2/день) в нём с большим запасом.
+- YouTube: с 02.11.2026 снят private-лок для unverified-проектов - публикуем public сразу.
+- Все токены требуют cron-обновлений (IG 60д, TikTok 24ч) - без обновления публикации падают.
+- Генерация медиа (изображения/видео) - отдельная фаза; сначала публикуем контент из /uploads.
