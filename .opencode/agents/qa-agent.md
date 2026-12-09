@@ -1,7 +1,6 @@
 ---
 description: Проверяет реальное поведение сайта, CRM и админ-панели, пишет тесты в разрешённых директориях и находит регрессии. Не меняет production-код.
 mode: subagent
-model: omniroute/opencode-smart
 color: "#D99A2B"
 permissions:
   - action: edit
