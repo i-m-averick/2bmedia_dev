@@ -6,6 +6,8 @@ import { useEffectiveLegalDoc, useUiDictionary } from '../lib/siteContentContext
 import { trackAnalyticsEvent } from '../lib/tracking';
 import type { Course, Lang, LegalDocSlug, NewsArticle } from '../types';
 import { InstructorAvatar } from './CoursesSection';
+import { NewsCard } from './NewsSection';
+import { ScrollReveal } from './ScrollReveal';
 
 interface BreadcrumbItem {
   label: string;
@@ -189,6 +191,74 @@ export function CourseDetailPage({
   );
 }
 
+export function NewsListPage({
+  lang,
+  news,
+  onNavigate,
+}: {
+  lang: Lang;
+  news: NewsArticle[];
+  onNavigate: (path: string) => void;
+}) {
+  const t = useUiDictionary(lang);
+  const homeHref = getHomePath(lang);
+
+  return (
+    <main className="py-10 sm:py-16 bg-[#0A0A0A] text-[#FAFAFA] min-h-[70vh]">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        <Breadcrumbs
+          items={[
+            { label: getHomeLabel(lang), href: homeHref },
+            { label: t.news.allTitle },
+          ]}
+          onNavigate={onNavigate}
+        />
+
+        <div className="max-w-2xl mb-10 sm:mb-12">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
+            {t.news.kicker}
+          </p>
+          <h1
+            className="text-2xl sm:text-4xl font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
+            style={{ textWrap: 'balance' }}
+          >
+            {t.news.allTitle}
+          </h1>
+          <p className="text-sm sm:text-base text-[#B0B0B5] leading-relaxed">
+            {t.news.allSubtitle}
+          </p>
+        </div>
+
+        {news.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {news.map((article, idx) => (
+              <ScrollReveal key={article.id} delay={(idx % 3) * 80}>
+                <NewsCard article={article} lang={lang} onNavigate={onNavigate} headingLevel={2} />
+              </ScrollReveal>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-[#B0B0B5]">{t.news.empty}</p>
+        )}
+
+        <div className="mt-10">
+          <a
+            href={`${homeHref}#news`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`${homeHref}#news`);
+            }}
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#B0B0B5] hover:text-[#FAFAFA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232] rounded-sm"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>{t.news.backToNews}</span>
+          </a>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export function NewsDetailPage({
   lang,
   article,
@@ -200,6 +270,7 @@ export function NewsDetailPage({
 }) {
   const t = useUiDictionary(lang);
   const homeHref = getHomePath(lang);
+  const newsListHref = `/${lang}/news`;
   const title = pickLocalized(article, 'title', lang);
   const brief = pickLocalized(article, 'brief', lang);
   const bodyHtml = DOMPurify.sanitize(pickLocalized(article, 'body', lang));
@@ -210,17 +281,17 @@ export function NewsDetailPage({
         <Breadcrumbs
           items={[
             { label: getHomeLabel(lang), href: homeHref },
-            { label: t.nav.news, href: `${homeHref}#news` },
+            { label: t.nav.news, href: newsListHref },
             { label: title },
           ]}
           onNavigate={onNavigate}
         />
 
         <a
-          href={`${homeHref}#news`}
+          href={newsListHref}
           onClick={(e) => {
             e.preventDefault();
-            onNavigate(`${homeHref}#news`);
+            onNavigate(newsListHref);
           }}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#B0B0B5] hover:text-[#FAFAFA] mb-8 transition-colors"
         >

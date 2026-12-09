@@ -752,6 +752,7 @@ app.get('/sitemap.xml', (req, res) => {
   for (const lang of langs) {
     const homeLoc = lang === 'ro' ? `${base}/` : `${base}/${lang}`;
     urls.push(`<url><loc>${escapeXml(homeLoc)}</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`);
+    urls.push(`<url><loc>${escapeXml(`${base}/${lang}/news`)}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`);
     for (const c of courses) {
       urls.push(`<url><loc>${escapeXml(`${base}/${lang}/courses/${c.slug}`)}</loc><lastmod>${escapeXml(c.updated_at.slice(0, 10))}</lastmod><priority>0.9</priority></url>`);
     }

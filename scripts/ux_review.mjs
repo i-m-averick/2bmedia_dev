@@ -17,6 +17,7 @@ const ROUTES = [
   { key: 'home_en', path: '/en' },
   { key: 'home_ru', path: '/ru' },
   { key: 'course_detail', path: '/ro/courses/video-production-directing' },
+  { key: 'news_list', path: '/ro/news' },
   { key: 'news_detail', path: '/ro/news/openai-gpt-5-announcement-multimodal-reasoning' },
   { key: 'legal_privacy', path: '/ro/legal/privacy-policy' },
   { key: 'admin', path: '/admin' },

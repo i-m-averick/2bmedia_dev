@@ -10,7 +10,7 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { MobileCtaBar } from './components/MobileCtaBar';
 import { NewsSection } from './components/NewsSection';
-import { CourseDetailPage, LegalPage, NewsDetailPage } from './components/SubPages';
+import { CourseDetailPage, LegalPage, NewsDetailPage, NewsListPage } from './components/SubPages';
 import { TeachersSection } from './components/TeachersSection';
 const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
 import { DEFAULT_LANG, getHomePath, pickLocalized, SUPPORTED_LANGS } from './lib/i18n';
@@ -40,6 +40,7 @@ type ParsedRoute =
   | { kind: 'admin' }
   | { kind: 'home'; lang: Lang }
   | { kind: 'course'; lang: Lang; slug: string }
+  | { kind: 'news_list'; lang: Lang }
   | { kind: 'news'; lang: Lang; slug: string }
   | { kind: 'legal'; lang: Lang; slug: LegalDocSlug }
   | { kind: 'not_found'; lang: Lang };
@@ -64,6 +65,10 @@ function parseRoute(pathname: string): ParsedRoute {
 
   if (parts.length === 0 || (parts.length === 1 && SUPPORTED_LANGS.includes(parts[0] as Lang))) {
     return { kind: 'home', lang };
+  }
+
+  if (parts.length === 2 && SUPPORTED_LANGS.includes(parts[0] as Lang) && parts[1] === 'news') {
+    return { kind: 'news_list', lang };
   }
 
   if (parts.length === 3 && SUPPORTED_LANGS.includes(parts[0] as Lang)) {
@@ -371,9 +376,10 @@ export default function App() {
 
     const schemas: unknown[] = [organization];
 
+    const dict = buildEffectiveDictionary(lang, siteContentPayload);
     const homeLabel = lang === 'ru' ? 'Главная' : lang === 'en' ? 'Home' : 'Acasă';
     const coursesLabel = lang === 'ru' ? 'Курсы' : lang === 'en' ? 'Courses' : 'Cursuri';
-    const newsLabel = lang === 'ru' ? 'Новости' : lang === 'en' ? 'News' : 'Noutăți';
+    const newsLabel = dict.news.allTitle;
     const homeUrl = `${origin}${getHomePath(lang)}`;
 
     if (route.kind === 'home' && faqs.length > 0) {
@@ -434,9 +440,30 @@ export default function App() {
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: homeLabel, item: homeUrl },
-            { '@type': 'ListItem', position: 2, name: newsLabel, item: `${homeUrl}#news` },
+            { '@type': 'ListItem', position: 2, name: newsLabel, item: `${origin}/${lang}/news` },
             { '@type': 'ListItem', position: 3, name: pickLocalized(a, 'title', lang), item: articleUrl },
           ],
+        });
+      }
+    } else if (route.kind === 'news_list') {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: homeLabel, item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: newsLabel, item: `${origin}/${lang}/news` },
+        ],
+      });
+      if (news.length > 0) {
+        schemas.push({
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          itemListElement: news.map((a, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `${origin}/${lang}/news/${a.slug}`,
+            name: pickLocalized(a, 'title', lang),
+          })),
         });
       }
     } else if (route.kind === 'legal') {
@@ -511,6 +538,11 @@ export default function App() {
       } else if (dataLoaded) {
         isMissingEntity = true;
       }
+    } else if (route.kind === 'news_list') {
+      title = `${t.news.allTitle} — ${siteName}`;
+      desc = t.news.allSubtitle;
+      ogTitle = title;
+      ogDesc = desc;
     } else if (route.kind === 'legal') {
       const doc = buildEffectiveLegalDoc(route.slug, lang, siteContentPayload);
       title = `${doc.title} — ${siteName}`;
@@ -673,6 +705,16 @@ export default function App() {
               />
             );
           })()}
+        </div>
+      )}
+
+      {route.kind === 'news_list' && (
+        <div className="flex-1">
+          {!dataLoaded ? (
+            <div className="py-24 text-center text-sm text-[#B0B0B5]">Loading…</div>
+          ) : (
+            <NewsListPage lang={lang} news={news} onNavigate={navigate} />
+          )}
         </div>
       )}
 

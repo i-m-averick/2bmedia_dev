@@ -507,7 +507,22 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
                   {renderField('Ссылка «Назад к новостям»', d.news.backToNews, (v) =>
                     updateDict('news', { ...d.news, backToNews: v })
                   )}
+                  {renderField('Кнопка «Все новости»', d.news.viewAll, (v) =>
+                    updateDict('news', { ...d.news, viewAll: v })
+                  )}
+                  {renderField('Заголовок страницы всех новостей', d.news.allTitle, (v) =>
+                    updateDict('news', { ...d.news, allTitle: v })
+                  )}
                 </div>
+                {renderField(
+                  'Подзаголовок страницы всех новостей',
+                  d.news.allSubtitle,
+                  (v) => updateDict('news', { ...d.news, allSubtitle: v }),
+                  true
+                )}
+                {renderField('Пустое состояние новостей', d.news.empty, (v) =>
+                  updateDict('news', { ...d.news, empty: v })
+                )}
               </div>
 
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">

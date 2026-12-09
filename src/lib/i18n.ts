@@ -65,6 +65,10 @@ export interface UiDictionary {
     subtitle: string;
     readMore: string;
     backToNews: string;
+    viewAll: string;
+    allTitle: string;
+    allSubtitle: string;
+    empty: string;
   };
   enrollment: {
     kicker: string;
@@ -233,6 +237,10 @@ export const DICTIONARY: Record<Lang, UiDictionary> = {
       subtitle: 'Premiere ale absolvenților, ateliere deschise și actualizări din laboratorul nostru media.',
       readMore: 'Citește articolul',
       backToNews: 'Înapoi la noutăți',
+      viewAll: 'Toate noutățile',
+      allTitle: 'Toate noutățile',
+      allSubtitle: 'Arhiva completă a jurnalului de studio 2B Media School.',
+      empty: 'Nu sunt încă noutăți publicate.',
     },
     enrollment: {
       kicker: 'Admitere',
@@ -423,6 +431,10 @@ export const DICTIONARY: Record<Lang, UiDictionary> = {
       subtitle: 'Graduate screenings, open studio workshops, and lab updates.',
       readMore: 'Read article',
       backToNews: 'Back to news',
+      viewAll: 'All news',
+      allTitle: 'All news',
+      allSubtitle: 'The complete 2B Media School studio journal archive.',
+      empty: 'No news items are published yet.',
     },
     enrollment: {
       kicker: 'Admissions',
@@ -613,6 +625,10 @@ export const DICTIONARY: Record<Lang, UiDictionary> = {
       subtitle: 'Премьерные показы выпускников, открытые воркшопы и обновления нашей медиа-лаборатории.',
       readMore: 'Читать материал',
       backToNews: 'Ко всем новостям',
+      viewAll: 'Все новости',
+      allTitle: 'Все новости',
+      allSubtitle: 'Полный архив журнала студии 2B Media School.',
+      empty: 'Новостей пока нет.',
     },
     enrollment: {
       kicker: 'Поступление',
