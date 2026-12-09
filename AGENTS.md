@@ -117,3 +117,17 @@ PUBLIC_PREVIEW_MODE, VITE_PUBLIC_PREVIEW_MODE, APP_STORAGE_DIR, PREVIEW_ACCESS_U
 TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_CHANNEL_ENABLED, TELEGRAM_CHANNEL_ID
 SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM
 VITE_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, VITE_GA4_MEASUREMENT_ID, VITE_GOOGLE_ADS_ID, VITE_META_PIXEL_ID
+
+OPENCODE AGENT TEAM
+Primary agent: project-orchestrator. User talks only to it; it owns discovery, delegation, integration, verification, Git and the final report.
+Subagents: project-analyst (read-only analysis), implementation-agent (implementation), qa-agent (behavior and tests, no production code changes), review-agent (read-only diff review), seo-smm-agent (SEO/content/SMM, no publishing).
+Agent definitions live in .opencode/agents/. Skills live in .opencode/skills/. Commands live in .opencode/commands/ (/task, /check, /seo-audit).
+Project OpenCode config: opencode.jsonc. Provider credentials and management tokens live only in the user global OpenCode config outside this repository; never commit them.
+Default model routing: omniroute/opencode-smart for all project agents. Validated on OpenCode v2.5.0 with OmniRoute 3.8.55. The router combos omniroute/auto/* are not used because they can break streaming mid-response in OpenCode V2; re-test them before switching. Hidden title/summary/compaction agents use a native OpenCode model outside this repository so maintenance requests never depend on OmniRoute streaming. The global OmniRoute plugin must set combosSource=models so the opencode-smart combo stays visible; the /api/combos catalog alone can be incomplete.
+
+UI STANDARD
+Reuse existing project components first. For new UI primitives and compositions, use shadcn/ui and the official catalog (https://ui.shadcn.com/docs/components). Do not add a second design system, do not reinitialize shadcn/ui, and do not install third-party Registry items without source, license, dependency and accessibility review. Keep the existing dark-first tokens (#0A0A0A canvas, #E43232 brand red), Tailwind v4 conventions and responsive behavior at 375, 768 and 1440 px.
+
+GIT AND SECURITY POLICY
+Work in agent/<short-task-slug> branches from main. Stage only task files, review staged diff for secrets and artifacts, run npm run lint and npm run build, then commit and push the working branch to origin. Never push directly to main, never force push, never run git reset --hard or git clean -fd. Do not ask the user for passwords or tokens in chat; use the official browser/device authorization flow.
+Do not publish content, deploy to production, merge protected branches or spend money without explicit authorization.
