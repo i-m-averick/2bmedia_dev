@@ -1,6 +1,6 @@
 PROJECT HANDOFF - 2B MEDIA SCHOOL (RUBINDEN GROUP SRL)
 Status snapshot for engineering and AI agent continuity.
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 Primary agent architecture file: AGENTS.md
 
 CURRENT PROJECT STATUS
@@ -15,6 +15,20 @@ OpenCode Auto-Resume Runner and OmniRoute Combo Repair:
   Created scripts/opencode-runner.mjs (+ scripts/run-opencode.ps1 wrapper): wraps `opencode run --standalone --agent build`, retries the same session across the fallback chain omniroute/opencode-smart -> opencode/muse-ember-1.1-free -> opencode/deepseek-v4.1-flash-free -> opencode/nemotron-3.5-super-vl-free -> opencode/big-pickle with exponential backoff, drops to a fresh session after repeated context-too-large failures, kills hung process trees after a per-attempt timeout (default 240s), refuses to nest inside a live session (OPENCODE_RUNNER_CHILD guard), and persists .opencode-runner/state.json (git-ignored). Resume with --continue. --verify-cmd runs a check after success and sends failures back into the session for auto-fix rounds (verified end-to-end 2026-12-10: fresh run, same-session resume, and verify+auto-fix all pass).
   Critical runner finding: the child MUST be spawned with stdin ignored (stdio ['ignore','pipe','pipe']). With an inherited pipe stdin, `opencode run --standalone` from inside an opencode session hangs forever with zero output (standalone server handshake waits for EOF). Direct exe spawn (no cmd wrapper) plus ignored stdin works in seconds.
   Excluded smm_tmp/ and .opencode-runner/ from tsconfig so `npm run lint` no longer type-checks scratch SMM driver scripts.
+
+STATE SNAPSHOT (paused 2026-12-10, resume here):
+  Browse extension paired and working: extension 0.3.1 lives in Chromium (NOT Google Chrome) at C:\Users\i_mav\AppData\Local\Chromium\Application\chrome.exe, paired as browser id "chromium-this-computer", relay http://127.0.0.1:19988, MCP server "browse" in global opencode config. Chromium was restarted with --remote-debugging-port=9223 (direct CDP; old smm_tmp scripts expect port 9333 and will fail until Chromium is relaunched with that flag).
+  Login states verified via browse in the SMM Chromium profile: YouTube @2bmediaschool LOGGED IN as owner (YouTube Studio link in account menu), TikTok @2bmediaschool LOGGED IN (Edit profile visible), Instagram 2bmediaschool LOGGED IN (verified 2026-12-10 by user authorization; owner UI "Редактировать профиль"/"Параметры" present, sessionid/csrftoken/ds_user_id cookies valid). All three social sessions are now ready for browser publishing.
+  Temp helper scripts (outside repo, OS temp dir): %TEMP%/opencode/cdp.mjs (dump/fill/eval over CDP 9223), cdp-dump.mjs (quick page dump), ig-login.mjs (IG login attempt loop reading .env secrets without printing them), tg-check.mjs (Bot API getMe/getChat/getUpdates).
+  SMM content/bios for IG/TikTok/YouTube NOT yet drafted (next step after login issue resolved).
+Telegram SMM Phase 1 (channel auto-posting and lead alerts):
+  Verified bot @twobmediagroup_bot (id 9150532024) and channel @twobmediagroup (-1005693174716) via Bot API (getMe/getChat, no webhook; getUpdates returns 0).
+  Enabled channel auto-posting: TELEGRAM_CHANNEL_ENABLED=true written to .env (env-based; Admin -> Telegram tab can override via app_settings telegram_channel_enabled / telegram_channel_id).
+  Live-tested sendTelegramNewsPost from server/notifications.ts: latest published article posted to the channel successfully (result sent=true).
+  Auto-posting is wired in server.ts on news creation (POST /api/admin/news) and publish update (PUT /api/admin/news/:id), plus the manual POST /api/admin/news/:id/telegram endpoint used by AdminNewsTab.
+  OPEN: lead alerts disabled because TELEGRAM_CHAT_ID is empty in .env and app_settings has no telegram_* rows. PII (name/phone/email) must not be posted to the public channel, so the alert chat is the owner's private chat. To finish: send /start to @twobmediagroup_bot, read the chat id from getUpdates, then put it in .env TELEGRAM_CHAT_ID or Admin -> Telegram (telegram_chat_id + telegram_enabled).
+  SMM strategy note (from SMM_PLAN.txt, user decision 2026-12-10): API-key publishing for Instagram/TikTok/YouTube is deferred; content and bios are prepared by the agent and published through logged-in browser sessions via browse (Chrome extension pairing still pending on user side); Telegram channel posts remain Bot-API automated.
+Browser control (browse 0.4.0) is installed globally; pairing the Chrome Web Store extension is the only remaining manual step before browser SMM publishing.
 
 RECENT UPDATES (2026-12-09)
 Dev Tunnel Public Access:
@@ -61,7 +75,7 @@ Environment variables (.env.example): 32 keys documented; only PORT=3000 is requ
 
 PENDING INFRASTRUCTURE ITEMS (REQUIRE EXTERNAL CREDENTIALS)
 Production VPS deployment: Oracle Cloud VPS / Docker Compose + Caddy stack is ready in docker-compose.prod.yml and scripts/deploy-oracle.mjs; requires target domain DNS A record, SSH access, and .env secrets.
-Optional integrations: Turnstile CAPTCHA keys, SMTP server credentials, Telegram bot token/chat ID (also configurable at runtime in Admin -> Telegram), GA4 / Google Ads / Meta Pixel IDs.
+Optional integrations: Turnstile CAPTCHA keys, SMTP server credentials, GA4 / Google Ads / Meta Pixel IDs. Telegram channel auto-posting is enabled in .env; only the lead-alert private chat ID (TELEGRAM_CHAT_ID) is still missing.
 
 CORE USER FLOWS AND NAVIGATION ORDER
 Public home sections (synced across Header, Footer, and IntersectionObserver in App.tsx):

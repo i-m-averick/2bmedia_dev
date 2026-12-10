@@ -108,6 +108,7 @@ export function CourseDetailPage({
             <img
               src={course.image_url}
               alt={name}
+              loading="lazy"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-center"
             />
@@ -304,6 +305,7 @@ export function NewsDetailPage({
             <img
               src={article.cover_url}
               alt={title}
+              loading="lazy"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />

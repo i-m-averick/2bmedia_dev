@@ -764,6 +764,7 @@ export function EnrollmentSection({
                 <img
                   src="/src/assets/images/course_video_production_1796423037242.jpg"
                   alt={t.enrollment.videoTitle}
+                  loading="lazy"
                   referrerPolicy="no-referrer"
                   className={`w-full h-full object-cover transition-transform duration-700 ${
                     isPlayingPreview && !reduceMotion ? 'scale-105' : 'scale-100'
