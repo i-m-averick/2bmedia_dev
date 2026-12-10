@@ -29,6 +29,7 @@ function CourseThumbnail({ src, alt, title }: { src: string; alt: string; title:
     <img
       src={src}
       alt={alt}
+      loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
@@ -61,6 +62,7 @@ export function InstructorAvatar({ src, name, size = 44 }: { src?: string; name:
     <img
       src={src}
       alt={name}
+      loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       style={{ width: size, height: size }}
