@@ -1,7 +1,6 @@
 ---
 description: Технический SEO-аудит, мультиязычные метаданные, контент-планы и SMM-материалы. Не публикует и не меняет production-код без отдельного поручения.
 mode: subagent
-model: omniroute/opencode-smart
 color: "#C94F7C"
 permissions:
   - action: edit

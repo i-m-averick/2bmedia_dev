@@ -1,7 +1,6 @@
 ---
 description: Исследует существующий код и handoff-документы, выясняет фактическое устройство функций, риски и минимальный план. Не редактирует файлы.
 mode: subagent
-model: omniroute/opencode-smart
 color: "#4A90D9"
 permissions:
   - action: edit

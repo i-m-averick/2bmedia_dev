@@ -42,6 +42,14 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // Dev-server only (production serves dist/ via Express, this block is
+      // unused there). Allow public preview through a Cloudflare quick
+      // tunnel: trycloudflare hostnames are ephemeral, so accept any host
+      // by default. Set VITE_ALLOWED_HOSTS=host1,host2 to restrict to
+      // specific hostnames.
+      allowedHosts: process.env.VITE_ALLOWED_HOSTS
+        ? process.env.VITE_ALLOWED_HOSTS.split(',').map((host) => host.trim()).filter(Boolean)
+        : (true as const),
     },
   };
 });
