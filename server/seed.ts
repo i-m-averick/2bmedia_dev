@@ -694,7 +694,7 @@ export function seedInitialData(): void {
   const defaultSocials: Array<[string, string]> = [
     ['social_yt', 'https://www.youtube.com/@2bmediaschool'],
     ['social_tiktok', 'https://www.tiktok.com/@2bmediaschool'],
-    ['social_tg', 'https://t.me/twobmediaschool'],
+    ['social_tg', 'https://t.me/twobmediagroup'],
     ['social_ig', 'https://www.instagram.com/2bmediaschool'],
   ];
   for (const [k, v] of defaultSocials) {
