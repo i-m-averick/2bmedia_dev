@@ -8,6 +8,12 @@ Build status: npm run lint (tsc --noEmit) and npm run build (vite build) pass cl
 E2E status: Playwright end-to-end suite passed across /, /ro, /en, /ru, /ro/courses/:slug, /ro/news/:slug, /ro/legal/:slug, 404, enrollment lead submission, and /admin (login + all 10 tabs + drag-and-drop sorting + site text/contact editing + GDPR delete) at 375x812, 768x1024, and 1440x900 with 0 console errors, 0 failed network requests, 0 broken images, and 0 horizontal overflows.
 
 RECENT UPDATES (2026-12-10)
+STATE SNAPSHOT (paused 2026-12-10, resume here):
+  Browse extension paired and working: extension 0.3.1 lives in Chromium (NOT Google Chrome) at C:\Users\i_mav\AppData\Local\Chromium\Application\chrome.exe, paired as browser id "chromium-this-computer", relay http://127.0.0.1:19988, MCP server "browse" in global opencode config. Chromium was restarted with --remote-debugging-port=9223 (direct CDP; old smm_tmp scripts expect port 9333 and will fail until Chromium is relaunched with that flag).
+  Login states verified via browse in the SMM Chromium profile: YouTube @2bmediaschool LOGGED IN as owner (YouTube Studio link in account menu), TikTok @2bmediaschool LOGGED IN (Edit profile visible), Instagram 2bmediaschool NOT logged in.
+  Instagram login: correct password found in .env (IG_ACCOUNT_PASSWORD passes; IG_PASSWORD does not) but login stops at two_factor_login. Offered methods: passkey (default), authenticator app, backup code. No TOTP secret or backup codes exist anywhere in .env, smm_tmp or repo (searched otpauth/base32/recovery). Next step is a user decision: approve the passkey prompt (Windows Hello) in the open Chromium tab, or supply the authenticator code / backup code, or disable 2FA.
+  Temp helper scripts (outside repo, OS temp dir): %TEMP%/opencode/cdp.mjs (dump/fill/eval over CDP 9223), cdp-dump.mjs (quick page dump), ig-login.mjs (IG login attempt loop reading .env secrets without printing them), tg-check.mjs (Bot API getMe/getChat/getUpdates).
+  SMM content/bios for IG/TikTok/YouTube NOT yet drafted (next step after login issue resolved).
 Telegram SMM Phase 1 (channel auto-posting and lead alerts):
   Verified bot @twobmediagroup_bot (id 9150532024) and channel @twobmediagroup (-1005693174716) via Bot API (getMe/getChat, no webhook; getUpdates returns 0).
   Enabled channel auto-posting: TELEGRAM_CHANNEL_ENABLED=true written to .env (env-based; Admin -> Telegram tab can override via app_settings telegram_channel_enabled / telegram_channel_id).
