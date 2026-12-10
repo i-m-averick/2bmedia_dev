@@ -1,11 +1,21 @@
 PROJECT HANDOFF - 2B MEDIA SCHOOL (RUBINDEN GROUP SRL)
 Status snapshot for engineering and AI agent continuity.
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 Primary agent architecture file: AGENTS.md
 
 CURRENT PROJECT STATUS
 Build status: npm run lint (tsc --noEmit) and npm run build (vite build) pass cleanly with zero errors.
 E2E status: Playwright end-to-end suite passed across /, /ro, /en, /ru, /ro/courses/:slug, /ro/news/:slug, /ro/legal/:slug, 404, enrollment lead submission, and /admin (login + all 10 tabs + drag-and-drop sorting + site text/contact editing + GDPR delete) at 375x812, 768x1024, and 1440x900 with 0 console errors, 0 failed network requests, 0 broken images, and 0 horizontal overflows.
+
+RECENT UPDATES (2026-12-10)
+Telegram SMM Phase 1 (channel auto-posting and lead alerts):
+  Verified bot @twobmediagroup_bot (id 9150532024) and channel @twobmediagroup (-1005693174716) via Bot API (getMe/getChat, no webhook; getUpdates returns 0).
+  Enabled channel auto-posting: TELEGRAM_CHANNEL_ENABLED=true written to .env (env-based; Admin -> Telegram tab can override via app_settings telegram_channel_enabled / telegram_channel_id).
+  Live-tested sendTelegramNewsPost from server/notifications.ts: latest published article posted to the channel successfully (result sent=true).
+  Auto-posting is wired in server.ts on news creation (POST /api/admin/news) and publish update (PUT /api/admin/news/:id), plus the manual POST /api/admin/news/:id/telegram endpoint used by AdminNewsTab.
+  OPEN: lead alerts disabled because TELEGRAM_CHAT_ID is empty in .env and app_settings has no telegram_* rows. PII (name/phone/email) must not be posted to the public channel, so the alert chat is the owner's private chat. To finish: send /start to @twobmediagroup_bot, read the chat id from getUpdates, then put it in .env TELEGRAM_CHAT_ID or Admin -> Telegram (telegram_chat_id + telegram_enabled).
+  SMM strategy note (from SMM_PLAN.txt, user decision 2026-12-10): API-key publishing for Instagram/TikTok/YouTube is deferred; content and bios are prepared by the agent and published through logged-in browser sessions via browse (Chrome extension pairing still pending on user side); Telegram channel posts remain Bot-API automated.
+Browser control (browse 0.4.0) is installed globally; pairing the Chrome Web Store extension is the only remaining manual step before browser SMM publishing.
 
 RECENT UPDATES (2026-12-09)
 Admin UX and Responsive Layouts:
@@ -47,7 +57,7 @@ Environment variables (.env.example): 31 keys documented; only PORT=3000 is requ
 
 PENDING INFRASTRUCTURE ITEMS (REQUIRE EXTERNAL CREDENTIALS)
 Production VPS deployment: Oracle Cloud VPS / Docker Compose + Caddy stack is ready in docker-compose.prod.yml and scripts/deploy-oracle.mjs; requires target domain DNS A record, SSH access, and .env secrets.
-Optional integrations: Turnstile CAPTCHA keys, SMTP server credentials, Telegram bot token/chat ID (also configurable at runtime in Admin -> Telegram), GA4 / Google Ads / Meta Pixel IDs.
+Optional integrations: Turnstile CAPTCHA keys, SMTP server credentials, GA4 / Google Ads / Meta Pixel IDs. Telegram channel auto-posting is enabled in .env; only the lead-alert private chat ID (TELEGRAM_CHAT_ID) is still missing.
 
 CORE USER FLOWS AND NAVIGATION ORDER
 Public home sections (synced across Header, Footer, and IntersectionObserver in App.tsx):
