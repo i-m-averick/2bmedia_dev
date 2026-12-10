@@ -8,3 +8,5 @@ data/*.db-wal
 bun.lock
 *.log
 .DS_Store
+smm_tmp/
+.opencode-runner/
