@@ -28,6 +28,11 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      // Valid source maps for the large first-party bundle (PageSpeed
+      // valid-source-maps audit); maps are not downloaded during normal use.
+      sourcemap: true,
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

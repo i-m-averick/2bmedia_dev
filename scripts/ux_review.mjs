@@ -280,7 +280,7 @@ async function run() {
 
       await page.goto(`${BASE_URL}/ro/courses/video-production-directing`, { waitUntil: 'networkidle' });
       if (vp.name === 'desktop_1440') {
-        await page.locator('header button[aria-label="Language switcher"]').click();
+        await page.locator('header button[aria-label^="Language switcher"]').click();
         await page.waitForTimeout(150);
         await page.locator('header [role="listbox"] button', { hasText: /English/i }).click();
         await page.waitForTimeout(250);

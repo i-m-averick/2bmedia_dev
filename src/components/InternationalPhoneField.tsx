@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import {
   defaultCountries,
   guessCountryByPartialPhoneNumber,
@@ -8,6 +7,7 @@ import {
   type CountryIso2,
   type ParsedCountry,
 } from 'react-international-phone';
+import { sanitizePhoneInput } from '../lib/phone';
 import type { Lang } from '../types';
 
 const PREFERRED_COUNTRIES: CountryIso2[] = ['md', 'ro', 'ua', 'ru', 'de', 'gb', 'us', 'fr', 'it', 'es'];
@@ -36,87 +36,6 @@ function isoToFlagEmoji(iso2: string): string {
     0x1f1e6 + upper.charCodeAt(0) - 65,
     0x1f1e6 + upper.charCodeAt(1) - 65
   );
-}
-
-function isPlausibleNationalNumber(national: string): boolean {
-  if (!national || national.length < 6) return false;
-  if (new Set(national.split('')).size < 3) return false;
-  let ascending = true;
-  let descending = true;
-  for (let i = 1; i < national.length; i++) {
-    const diff = national.charCodeAt(i) - national.charCodeAt(i - 1);
-    if (diff !== 1) ascending = false;
-    if (diff !== -1) descending = false;
-  }
-  return !ascending && !descending;
-}
-
-export interface ResolvedPhoneDetails {
-  e164: string;
-  countryIso2: CountryIso2;
-  dialCode: string;
-  nationalFormatted: string;
-}
-
-export function resolvePhoneDetails(rawValue: string, countryIso2: string, dialCode: string): ResolvedPhoneDetails | null {
-  const trimmed = String(rawValue || '').trim();
-  if (!trimmed) return null;
-
-  const upperIso = (countryIso2 || 'md').toUpperCase() as CountryCode;
-  const candidates: string[] = [];
-
-  if (trimmed.startsWith('+')) {
-    candidates.push(trimmed);
-  } else if (trimmed.startsWith('00')) {
-    candidates.push(`+${trimmed.slice(2)}`);
-  } else {
-    const digits = trimmed.replace(/[^\d]/g, '');
-    if (digits) {
-      candidates.push(trimmed);
-      if (dialCode && !digits.startsWith(dialCode)) {
-        candidates.push(`+${dialCode}${digits.replace(/^0+/, '')}`);
-      }
-      candidates.push(`+${digits}`);
-    }
-  }
-
-  for (const candidate of candidates) {
-    const parsed = parsePhoneNumberFromString(candidate, upperIso);
-    if (!parsed || !parsed.isValid()) continue;
-    const national = parsed.nationalNumber || '';
-    if (!isPlausibleNationalNumber(national)) continue;
-    // formatNational() includes the domestic trunk prefix (0 for MD/RO,
-    // 8 for RU...), but the dial code is already shown in the country
-    // selector — displaying the trunk makes the field look like it
-    // auto-inserts a leading 0. Strip the trunk when it is not part of
-    // the subscriber number itself (e.g. Italian numbers starting with 0).
-    let nationalFormatted = parsed.formatNational();
-    for (const trunk of ['0', '8']) {
-      if (national.startsWith(trunk)) continue;
-      const stripped = nationalFormatted.replace(new RegExp(`^\\(?${trunk}[\\s\\-]?\\)?\\s*`), '');
-      if (stripped.replace(/[^\d]/g, '') === national) {
-        nationalFormatted = stripped;
-        break;
-      }
-    }
-    return {
-      e164: parsed.number,
-      countryIso2: (parsed.country || upperIso).toLowerCase() as CountryIso2,
-      dialCode: parsed.countryCallingCode || dialCode,
-      nationalFormatted,
-    };
-  }
-  return null;
-}
-
-export function resolveValidPhone(rawValue: string, countryIso2: string, dialCode: string): string | null {
-  return resolvePhoneDetails(rawValue, countryIso2, dialCode)?.e164 ?? null;
-}
-
-export function sanitizePhoneInput(raw: string): string {
-  const hasPlus = /^\D*\+/.test(raw);
-  const body = raw.replace(/[^\d\s\-()]/g, '').replace(/\+/g, '');
-  return `${hasPlus ? '+' : ''}${body}`.slice(0, 20);
 }
 
 interface InternationalPhoneFieldProps {
@@ -215,7 +134,7 @@ export function InternationalPhoneField({
     <div ref={containerRef} className="relative flex gap-2">
       <button
         type="button"
-        aria-label="Country calling code"
+        aria-label={`Country calling code +${selectedCountry.dialCode}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => {

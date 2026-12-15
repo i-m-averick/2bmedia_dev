@@ -133,7 +133,7 @@ function escapeJsonLd(json: string): string {
 
 function PageDetailSkeleton() {
   return (
-    <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-10 sm:py-16" role="status" aria-busy="true">
+    <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-10 sm:py-16 min-h-[130vh]" role="status" aria-busy="true">
       <span className="sr-only">Loading…</span>
       <div aria-hidden="true" className="space-y-5">
         <div className="h-3 w-40 rounded bg-[#1C1C20] animate-pulse" />
@@ -417,6 +417,8 @@ export default function App() {
   // Dynamic SEO Meta, Canonical, Hreflang, Robots, and JSON-LD Schema.org
   const jsonLdPayload = useMemo(() => {
     if (route.kind === 'admin' || route.kind === 'not_found') return null;
+    if (dataLoaded && route.kind === 'course' && !courses.some((c) => c.slug === route.slug)) return null;
+    if (dataLoaded && route.kind === 'news' && !news.some((n) => n.slug === route.slug)) return null;
     const lang = route.lang;
     const origin = canonicalOrigin;
     const dict = buildEffectiveDictionary(lang, siteContentPayload);
@@ -488,7 +490,11 @@ export default function App() {
           datePublished: a.published_at,
           dateModified: a.updated_at || a.published_at,
           ...(a.cover_url ? { image: toAbsoluteUrl(origin, a.cover_url) } : {}),
-          publisher: { '@type': 'Organization', name: siteName },
+          publisher: {
+            '@type': 'Organization',
+            name: siteName,
+            logo: { '@type': 'ImageObject', url: `${origin}/favicon.svg` },
+          },
         });
         schemas.push({
           '@context': 'https://schema.org',
@@ -534,7 +540,7 @@ export default function App() {
     }
 
     return JSON.stringify(schemas);
-  }, [canonicalOrigin, courses, faqs, news, route, seoSettings.seo_site_name, siteContentPayload, socials]);
+  }, [canonicalOrigin, courses, dataLoaded, faqs, news, route, seoSettings.seo_site_name, siteContentPayload, socials]);
 
   useEffect(() => {
     if (route.kind === 'admin') {
@@ -557,7 +563,7 @@ export default function App() {
     let desc = homeDescOverride || t.hero.subtitle;
     let ogTitle = ogTitleOverride || title;
     let ogDesc = ogDescOverride || desc;
-    let ogImagePath = seoSettings.seo_default_og_image?.trim() || '';
+    let ogImagePath = seoSettings.seo_default_og_image?.trim() || '/og-image.png';
     let isMissingEntity = route.kind === 'not_found';
 
     if (route.kind === 'course') {
@@ -591,6 +597,11 @@ export default function App() {
       const doc = buildEffectiveLegalDoc(route.slug, lang, siteContentPayload);
       title = `${doc.title} — ${siteName}`;
       ogTitle = title;
+      const firstPara = (doc.sections?.[0]?.paragraphs?.[0] || '').replace(/<[^>]*>/g, '').trim();
+      if (firstPara) {
+        desc = firstPara.length > 160 ? firstPara.slice(0, 160).replace(/\s+\S*$/, '') : firstPara;
+        ogDesc = desc;
+      }
     }
 
     if (isMissingEntity) {
@@ -623,21 +634,28 @@ export default function App() {
     const suffix = SUPPORTED_LANGS.includes(parts[0] as Lang) ? parts.slice(1).join('/') : '';
     const canonicalPath = suffix ? `/${lang}/${suffix}` : getHomePath(lang);
 
-    upsertMeta('property', 'og:url', `${origin}${canonicalPath}`);
+    if (isMissingEntity) {
+      // Noindex pages must not carry self-referencing canonical/hreflang
+      // pointing at URLs that do not exist.
+      document.head.querySelectorAll('link[rel="canonical"], link[rel="alternate"]').forEach((el) => el.remove());
+      removeMeta('property', 'og:url');
+    } else {
+      upsertMeta('property', 'og:url', `${origin}${canonicalPath}`);
+      upsertHeadLink('canonical', { href: `${origin}${canonicalPath}` });
+      for (const code of SUPPORTED_LANGS) {
+        upsertHeadLink('alternate', {
+          hreflang: code,
+          href: `${origin}${suffix ? `/${code}/${suffix}` : getHomePath(code)}`,
+        });
+      }
+      upsertHeadLink('alternate', {
+        hreflang: 'x-default',
+        href: `${origin}${suffix ? `/${DEFAULT_LANG}/${suffix}` : getHomePath(DEFAULT_LANG)}`,
+      });
+    }
     const ogImage = toAbsoluteUrl(origin, ogImagePath);
     upsertMeta('property', 'og:image', ogImage);
     upsertMeta('name', 'twitter:image', ogImage);
-    upsertHeadLink('canonical', { href: `${origin}${canonicalPath}` });
-    for (const code of SUPPORTED_LANGS) {
-      upsertHeadLink('alternate', {
-        hreflang: code,
-        href: `${origin}${suffix ? `/${code}/${suffix}` : getHomePath(code)}`,
-      });
-    }
-    upsertHeadLink('alternate', {
-      hreflang: 'x-default',
-      href: `${origin}${suffix ? `/${DEFAULT_LANG}/${suffix}` : getHomePath(DEFAULT_LANG)}`,
-    });
   }, [canonicalOrigin, courses, dataLoaded, news, pathname, route, seoSettings, siteContentPayload]);
 
   if (!isPreviewMode && route.kind === 'admin') {

@@ -103,7 +103,7 @@ export function NewsCard({
   );
 }
 
-export function NewsImage({ src, alt, title }: { src: string; alt: string; title: string }) {
+export function NewsImage({ src, alt, title, eager = false }: { src: string; alt: string; title: string; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -119,7 +119,9 @@ export function NewsImage({ src, alt, title }: { src: string; alt: string; title
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"

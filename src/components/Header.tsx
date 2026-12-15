@@ -193,7 +193,7 @@ export function Header({
                 type="button"
                 aria-haspopup="listbox"
                 aria-expanded={langMenuOpen}
-                aria-label="Language switcher"
+                aria-label={`Language switcher, ${lang}`}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
                 className="inline-flex min-h-[44px] items-center gap-1.5 px-2.5 py-2 text-xs font-bold uppercase text-[#FAFAFA] bg-[#131316] hover:bg-[#252528] border border-[#303036] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
               >

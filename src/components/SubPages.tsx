@@ -98,7 +98,7 @@ export function CourseDetailPage({
         <div className="surface-card rounded-xl overflow-hidden flex flex-col">
           {course.image_url && (
             <div className="order-2 sm:order-1 aspect-[16/7] bg-[#131316] overflow-hidden border-b border-[#242429]">
-              <CourseThumbnail src={course.image_url} alt={name} title={name} />
+              <CourseThumbnail src={course.image_url} alt={name} title={name} eager />
             </div>
           )}
 
@@ -276,7 +276,7 @@ export function NewsDetailPage({
 
         {article.cover_url && (
           <div className="aspect-[16/8] bg-[#131316] rounded-xl overflow-hidden border border-[#242429] mb-8 sm:mb-10">
-            <NewsImage src={article.cover_url} alt={title} title={title} />
+            <NewsImage src={article.cover_url} alt={title} title={title} eager />
           </div>
         )}
         <div>

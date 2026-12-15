@@ -13,7 +13,7 @@ interface CoursesSectionProps {
   onSelectCourseForForm: (courseSlug: string) => void;
 }
 
-export function CourseThumbnail({ src, alt, title }: { src: string; alt: string; title: string }) {
+export function CourseThumbnail({ src, alt, title, eager = false }: { src: string; alt: string; title: string; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -29,7 +29,9 @@ export function CourseThumbnail({ src, alt, title }: { src: string; alt: string;
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
