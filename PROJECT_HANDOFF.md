@@ -7,6 +7,11 @@ CURRENT PROJECT STATUS
 Build status: npm run lint (tsc --noEmit) and npm run build (vite build) pass cleanly with zero errors.
 E2E status: Playwright end-to-end suite passed across /, /ro, /en, /ru, /ro/courses/:slug, /ro/news/:slug, /ro/legal/:slug, 404, enrollment lead submission, and /admin (login + all 10 tabs + drag-and-drop sorting + site text/contact editing + GDPR delete) at 375x812, 768x1024, and 1440x900 with 0 console errors, 0 failed network requests, 0 broken images, and 0 horizontal overflows.
 
+RECENT UPDATES (2026-12-15)
+- Final Performance & Quality Polish: LCP and image loading optimized (fetchpriority="high" on Hero image, loading="lazy" and decoding="async" on all lists/cards); strict usage of the variable font Onest verified across public pages; motion/react integrated for smooth scroll-reveal animations.
+- Production Deployment (Oracle VPS): Successfully deployed latest changes to 2bmediaschool.md via SSH (IP 158.178.152.124) using private key `C:\Users\i_mav\ssh-key-2026-12-15.key`, pulling from origin/main, building, and restarting Docker Compose (`docker-compose.prod.yml`).
+- Telegram Notification Policy: Updated rules so notifications are sent strictly manually and only upon explicit user confirmation.
+
 RECENT UPDATES (2026-12-10)
 STATE SNAPSHOT (paused 2026-12-10, resume here):
   Browse extension paired and working: extension 0.3.1 lives in Chromium (NOT Google Chrome) at C:\Users\i_mav\AppData\Local\Chromium\Application\chrome.exe, paired as browser id "chromium-this-computer", relay http://127.0.0.1:19988, MCP server "browse" in global opencode config. Chromium was restarted with --remote-debugging-port=9223 (direct CDP; old smm_tmp scripts expect port 9333 and will fail until Chromium is relaunched with that flag).
