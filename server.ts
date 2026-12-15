@@ -2324,6 +2324,24 @@ function toAbsoluteSeoUrl(origin: string, raw: string): string {
   return `${origin}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
 }
 
+let cachedInlinedCss: { href: string; css: string } | null = null;
+let cachedFontPreloads: string[] | null = null;
+
+function getFontPreloadHrefs(indexPath: string): string[] {
+  if (cachedFontPreloads) return cachedFontPreloads;
+  const hrefs: string[] = [];
+  try {
+    const assetsDir = path.join(path.dirname(indexPath), 'assets');
+    for (const f of fs.readdirSync(assetsDir)) {
+      if (/^onest-(latin|latin-ext|cyrillic)-wght-normal-.*\.woff2$/.test(f)) hrefs.push(`/assets/${f}`);
+    }
+  } catch {
+    // no font preloads if assets cannot be listed
+  }
+  cachedFontPreloads = hrefs;
+  return hrefs;
+}
+
 function serveIndexWithSeo(req: Request, res: Response, indexPath: string) {
   const seo = getSeoSettings();
   const origin = resolvePublicBaseUrl(req, seo);
@@ -2436,6 +2454,24 @@ function serveIndexWithSeo(req: Request, res: Response, indexPath: string) {
   const ogImage = toAbsoluteSeoUrl(origin, ogImagePath || '/og-image.png');
 
   let html = fs.readFileSync(indexPath, 'utf8');
+  // Inline the built stylesheet instead of serving it as a render-blocking
+  // request (PageSpeed render-blocking audit). The CSS is immutable per
+  // deploy (hashed filename), so it is cached in-process keyed by href.
+  const cssLink = html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/);
+  if (cssLink) {
+    const cssHref = cssLink[1];
+    if (!cachedInlinedCss || cachedInlinedCss.href !== cssHref) {
+      try {
+        const css = fs.readFileSync(path.join(path.dirname(indexPath), cssHref.replace(/^\//, '')), 'utf8');
+        cachedInlinedCss = { href: cssHref, css: css.replace(/<\/style/gi, '<\\/style') };
+      } catch {
+        cachedInlinedCss = null;
+      }
+    }
+    if (cachedInlinedCss) {
+      html = html.replace(cssLink[0], `<style>${cachedInlinedCss.css}</style>`);
+    }
+  }
   html = html.replace(/<title>.*?<\/title>/s, `<title>${escapeXml(title)}</title>`);
   const tag = (name: string, attr: 'name' | 'property', content: string) =>
     content ? `<meta ${attr}="${name}" content="${escapeXml(content)}">` : '';
@@ -2448,6 +2484,11 @@ function serveIndexWithSeo(req: Request, res: Response, indexPath: string) {
     tag('twitter:description', 'name', ogDesc),
     isAdmin ? '' : `<meta name="twitter:image" content="${escapeXml(ogImage)}">`,
   ];
+  if (!isAdmin) {
+    for (const fontHref of getFontPreloadHrefs(indexPath)) {
+      tags.push(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${escapeXml(fontHref)}">`);
+    }
+  }
   if (entityImagePath && !missing && !isAdmin) {
     tags.push(`<link rel="preload" as="image" href="${escapeXml(entityImagePath)}" fetchpriority="high">`);
   }

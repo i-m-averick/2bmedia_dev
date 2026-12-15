@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight, Brain, Cpu, Monitor, Star } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { getHomePath } from '../lib/i18n';
 import { useUiDictionary } from '../lib/siteContentContext';
 import { trackAnalyticsEvent } from '../lib/tracking';
@@ -19,7 +18,8 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
   const heroSubtitle = t.hero.subtitle;
   const ctaPrimary = t.hero.cta;
   const ctaSecondary = t.hero.secondaryCta;
-  const reduceMotion = useReducedMotion();
+  const reduceMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const logoTiltRef = useRef<HTMLDivElement | null>(null);
   const targetRef = useRef({ nx: 0, ny: 0 });
   const currentRef = useRef({ nx: 0, ny: 0 });
@@ -91,12 +91,7 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
       <div aria-hidden="true" className="absolute inset-0 hero-vignette" />
 
       <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6 sm:space-y-7 flex flex-col items-center w-full"
-        >
+        <div className="hero-fade-up space-y-6 sm:space-y-7 flex flex-col items-center w-full">
           {/* Animated white-only icon sequence -> animated 2B Logo tracking mouse cursor */}
           <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
             {!reduceMotion && (
@@ -119,7 +114,7 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#F87171] max-w-full break-words">
+          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#F87171] max-w-full break-words min-h-[1.25rem]">
             {t.hero.kicker}
           </p>
 
@@ -128,13 +123,14 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
             style={{
               fontSize: 'clamp(1.65rem, 4.7vw, 4.25rem)',
               lineHeight: 1.1,
+              minHeight: '2.2em',
               textWrap: 'balance',
             }}
           >
             {heroTitle}
           </h1>
 
-          <p className="text-sm sm:text-lg md:text-xl text-[#D4D4D8] max-w-2xl mx-auto leading-relaxed break-words">
+          <p className="text-sm sm:text-lg md:text-xl text-[#D4D4D8] max-w-2xl mx-auto leading-relaxed break-words min-h-[3.3em] sm:min-h-[2.8em]">
             {heroSubtitle}
           </p>
 
@@ -163,7 +159,7 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,12 +1,22 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Loader2, X } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import type { CountryIso2 } from 'react-international-phone';
 import { pickLocalized, shouldShowKicker } from '../lib/i18n';
 import { useFormSettings, useUiDictionary } from '../lib/siteContentContext';
 import { captureInitialAttribution, trackAnalyticsEvent, trackLeadConversion } from '../lib/tracking';
 import type { Course, Lang } from '../types';
-import { SuccessCheck } from './SuccessCheck';
+// SuccessCheck pulls in motion/react; it only renders after a successful
+// submit, so load it (and the library) on demand. The fallback is the
+// static finished mark so the success state is instant.
+const SuccessCheck = lazy(() => import('./SuccessCheck').then((m) => ({ default: m.SuccessCheck })));
+function SuccessCheckFallback() {
+  return (
+    <svg viewBox="0 0 52 52" width="80" height="80" fill="none" aria-hidden="true">
+      <circle cx="26" cy="26" r="24" fill="#10B981" fillOpacity="0.14" stroke="#10B981" strokeWidth="2.5" />
+      <path d="M15.5 27l7 7 14-15" stroke="#10B981" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 // The phone stack (200-country selector data + libphonenumber metadata)
 // is heavy and only needed when the visitor interacts with the phone
 // field: both the selector UI and the resolvers load on demand instead
@@ -63,7 +73,8 @@ export function EnrollmentForm({
 }: EnrollmentFormProps) {
   const t = useUiDictionary(lang);
   const formSettings = useFormSettings();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const formOpenedAtRef = useRef<number>(Date.now());
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const isPreviewMode = import.meta.env.VITE_PUBLIC_PREVIEW_MODE === 'true';
@@ -324,36 +335,31 @@ export function EnrollmentForm({
 
   if (submittedSuccess) {
     return (
-      <motion.div
+      <div
         ref={successRef}
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="py-10 text-center outline-none"
+        className="success-enter py-10 text-center outline-none"
         role="status"
         aria-live="polite"
         tabIndex={-1}
       >
         <div className="flex justify-center mb-5">
-          <SuccessCheck size={80} />
+          <Suspense fallback={<SuccessCheckFallback />}>
+            <SuccessCheck size={80} />
+          </Suspense>
         </div>
-        <motion.h3
-          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: reduceMotion ? 0 : 0.3, duration: 0.3 }}
-          className="text-2xl font-bold text-[#FAFAFA] mb-2"
+        <h3
+          className="success-fade-up text-2xl font-bold text-[#FAFAFA] mb-2"
+          style={reduceMotion ? undefined : { animationDelay: '0.3s' }}
         >
           {t.enrollment.successTitle}
-        </motion.h3>
-        <motion.p
-          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: reduceMotion ? 0 : 0.4, duration: 0.3 }}
-          className="text-sm sm:text-base text-[#B0B0B5] max-w-md mx-auto"
+        </h3>
+        <p
+          className="success-fade-up text-sm sm:text-base text-[#B0B0B5] max-w-md mx-auto"
+          style={reduceMotion ? undefined : { animationDelay: '0.4s' }}
         >
           {t.enrollment.successBody}
-        </motion.p>
-      </motion.div>
+        </p>
+      </div>
     );
   }
 
@@ -698,16 +704,15 @@ export function EnrollmentForm({
           </div>
         )}
 
-        <motion.button
+        <button
           type="submit"
           disabled={submitting}
           aria-busy={submitting}
-          whileTap={reduceMotion || submitting ? undefined : { scale: 0.985 }}
-          className="w-full py-3 px-6 relative overflow-hidden inline-flex items-center justify-center gap-2.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
+          className="w-full py-3 px-6 relative overflow-hidden inline-flex items-center justify-center gap-2.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
         >
           {submitting && <Loader2 className="w-5 h-5 animate-spin shrink-0 relative z-10" aria-hidden="true" />}
           <span className="relative z-10">{submitting ? t.enrollment.submittingBtn : t.enrollment.submitBtn}</span>
-        </motion.button>
+        </button>
 
         <p className="text-xs text-center text-[#9CA3AF]">
           {t.enrollment.trustNote}
