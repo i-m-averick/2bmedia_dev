@@ -9,17 +9,16 @@ import { BrandSquareSvg } from './BrandMark';
 
 interface HeroProps {
   lang: Lang;
-  contentOverrides?: Record<string, string>;
   onScrollToSection: (sectionId: string) => void;
 }
 
-export function Hero({ lang, contentOverrides, onScrollToSection }: HeroProps) {
+export function Hero({ lang, onScrollToSection }: HeroProps) {
   const t = useUiDictionary(lang);
   const homeHref = getHomePath(lang);
-  const heroTitle = contentOverrides?.[`hero_title_${lang}`]?.trim() || t.hero.title;
-  const heroSubtitle = contentOverrides?.[`hero_subtitle_${lang}`]?.trim() || t.hero.subtitle;
-  const ctaPrimary = contentOverrides?.[`cta_primary_${lang}`]?.trim() || t.hero.cta;
-  const ctaSecondary = contentOverrides?.[`cta_secondary_${lang}`]?.trim() || t.hero.secondaryCta;
+  const heroTitle = t.hero.title;
+  const heroSubtitle = t.hero.subtitle;
+  const ctaPrimary = t.hero.cta;
+  const ctaSecondary = t.hero.secondaryCta;
   const reduceMotion = useReducedMotion();
   const logoTiltRef = useRef<HTMLDivElement | null>(null);
   const targetRef = useRef({ nx: 0, ny: 0 });

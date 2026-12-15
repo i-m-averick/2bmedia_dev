@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Pause, Play, X } from 'lucide-react';
+import { ChevronDown, Loader2, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { CountryIso2 } from 'react-international-phone';
 import { pickLocalized } from '../lib/i18n';
-import { useUiDictionary } from '../lib/siteContentContext';
+import { useFormSettings, useUiDictionary } from '../lib/siteContentContext';
 import { captureInitialAttribution, trackAnalyticsEvent, trackLeadConversion } from '../lib/tracking';
 import type { Course, Lang } from '../types';
 import { InternationalPhoneField, resolveValidPhone } from './InternationalPhoneField';
@@ -28,12 +28,29 @@ interface EnrollmentModalProps extends EnrollmentSectionProps {
   onClose: () => void;
 }
 
-const PLACEHOLDER_SILHOUETTES = [
-  { id: 'av1', bg: '#E43232', top: '0px', left: '0px' },
-  { id: 'av2', bg: '#252528', top: '5px', left: '30px' },
-  { id: 'av3', bg: '#313135', top: '-2px', left: '60px' },
-  { id: 'av4', bg: '#B91C1C', top: '4px', left: '90px' },
-  { id: 'av5', bg: '#3F3F46', top: '0px', left: '120px' },
+function isValidEmailAddress(raw: string): boolean {
+  const value = String(raw || '').trim().toLowerCase();
+  if (!value || value.length > 180) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || local.length > 64) return false;
+  if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+  if (!/^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+$/.test(local)) return false;
+  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain)) return false;
+  return /\.[a-z]{2,}$/.test(domain);
+}
+
+const SUCCESS_PARTICLES = [
+  { x: -44, y: -30, color: '#22C55E', delay: 0.15 },
+  { x: 0, y: -52, color: '#FAFAFA', delay: 0.22 },
+  { x: 44, y: -30, color: '#F87171', delay: 0.18 },
+  { x: 54, y: 6, color: '#22C55E', delay: 0.28 },
+  { x: 38, y: 38, color: '#FAFAFA', delay: 0.2 },
+  { x: -38, y: 38, color: '#F87171', delay: 0.26 },
+  { x: -54, y: 6, color: '#FAFAFA', delay: 0.32 },
+  { x: 8, y: 54, color: '#22C55E', delay: 0.24 },
 ];
 
 export function EnrollmentForm({
@@ -48,6 +65,7 @@ export function EnrollmentForm({
   autoFocusName = false,
 }: EnrollmentFormProps) {
   const t = useUiDictionary(lang);
+  const formSettings = useFormSettings();
   const reduceMotion = useReducedMotion();
   const formOpenedAtRef = useRef<number>(Date.now());
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -69,6 +87,8 @@ export function EnrollmentForm({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
+  const successRef = useRef<HTMLDivElement | null>(null);
+  const submittingRef = useRef(false);
 
   const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
   const turnstileRef = useRef<HTMLDivElement | null>(null);
@@ -77,6 +97,16 @@ export function EnrollmentForm({
   useEffect(() => {
     formOpenedAtRef.current = Date.now();
   }, [lang]);
+
+  useEffect(() => {
+    if (submittedSuccess && successRef.current) {
+      successRef.current.focus({ preventScroll: true });
+      successRef.current.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+  }, [submittedSuccess, reduceMotion]);
 
   useEffect(() => {
     if (autoFocusName) {
@@ -155,8 +185,7 @@ export function EnrollmentForm({
       next.phone = t.enrollment.errors.phone;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!email.trim() || !emailRegex.test(email.trim())) {
+    if (!isValidEmailAddress(email)) {
       next.email = t.enrollment.errors.email;
     }
 
@@ -166,18 +195,39 @@ export function EnrollmentForm({
     return { validationErrors: next, validPhone };
   };
 
+  const focusFirstError = (errs: Record<string, string>) => {
+    const order: Array<[string, string]> = [
+      ['name', `${idPrefix}-name`],
+      ['course_slug', `${idPrefix}-course`],
+      ['phone', `${idPrefix}-phone`],
+      ['email', `${idPrefix}-email`],
+      ['consent_privacy', `${idPrefix}-consent-privacy`],
+    ];
+    window.setTimeout(() => {
+      for (const [key, id] of order) {
+        if (key in errs) {
+          document.getElementById(id)?.focus();
+          break;
+        }
+      }
+    }, 50);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     setSubmitError('');
 
     const { validationErrors, validPhone } = validateClient();
     if (Object.keys(validationErrors).length > 0 || !validPhone) {
       setErrors(validationErrors);
+      focusFirstError(validationErrors);
       trackAnalyticsEvent('form_error', { type: 'client_validation' });
       return;
     }
 
     setErrors({});
+    submittingRef.current = true;
     setSubmitting(true);
     trackAnalyticsEvent('form_submit', { source: sourceFormId, course: selectedCourseSlug });
 
@@ -194,9 +244,9 @@ export function EnrollmentForm({
           email: email.trim().toLowerCase(),
           language: lang,
           consent_privacy: consentPrivacy,
-          subscribe_marketing: subscribeMarketing,
-          ...(message.trim() ? { message: message.trim() } : {}),
-          ...(preferredContactTime ? { preferred_contact_time: preferredContactTime } : {}),
+          subscribe_marketing: formSettings.showMarketing ? subscribeMarketing : false,
+          ...(formSettings.showMessage && message.trim() ? { message: message.trim() } : {}),
+          ...(formSettings.showContactTime && preferredContactTime ? { preferred_contact_time: preferredContactTime } : {}),
           website_url: honeypot,
           form_opened_at: formOpenedAtRef.current,
           turnstile_token: turnstileToken,
@@ -232,6 +282,7 @@ export function EnrollmentForm({
           if (payload.fields.email) mapped.email = t.enrollment.errors.email;
           if (payload.fields.consent_privacy) mapped.consent_privacy = t.enrollment.errors.consent;
           setErrors(mapped);
+          focusFirstError(mapped);
         } else {
           setSubmitError(t.enrollment.errors.generic);
         }
@@ -254,77 +305,99 @@ export function EnrollmentForm({
     } catch {
       setSubmitError(t.enrollment.errors.generic);
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
-  };
-
-  const resetForm = () => {
-    setName('');
-    onSelectCourseSlug('');
-    setPhoneInput('');
-    setEmail('');
-    setMessage('');
-    setPreferredContactTime('');
-    setConsentPrivacy(false);
-    setSubscribeMarketing(false);
-    setErrors({});
-    setSubmitError('');
-    setSubmittedSuccess(false);
-    if (turnstileWidgetIdRef.current) {
-      const w = window as unknown as { turnstile?: { reset: (widgetId: string) => void } };
-      if (w.turnstile) {
-        try {
-          w.turnstile.reset(turnstileWidgetIdRef.current);
-        } catch {}
-      }
-    }
-    setTurnstileToken('');
-    formOpenedAtRef.current = Date.now();
   };
 
   if (submittedSuccess) {
     return (
       <motion.div
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="py-10 text-center"
+        ref={successRef}
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="py-10 text-center outline-none"
         role="status"
         aria-live="polite"
+        tabIndex={-1}
       >
-        <div className="relative mx-auto w-16 h-16 mb-5 flex items-center justify-center">
+        <div className="relative mx-auto w-20 h-20 mb-5">
           {!reduceMotion && (
-            <motion.span
-              initial={{ scale: 0.5, opacity: 0.9 }}
-              animate={{ scale: 1.7, opacity: 0 }}
-              transition={{ duration: 0.7 }}
-              className="absolute inset-0 rounded-full border-2 border-[#22C55E]"
-              aria-hidden="true"
-            />
+            <>
+              <motion.span
+                initial={{ scale: 0.55, opacity: 0.9 }}
+                animate={{ scale: 1.8, opacity: 0 }}
+                transition={{ duration: 0.8, ease: 'easeOut' }}
+                className="absolute inset-0 rounded-full border-2 border-[#22C55E]"
+                aria-hidden="true"
+              />
+              <motion.span
+                initial={{ scale: 0.55, opacity: 0.7 }}
+                animate={{ scale: 1.45, opacity: 0 }}
+                transition={{ duration: 0.8, delay: 0.25, ease: 'easeOut' }}
+                className="absolute inset-0 rounded-full border border-[#22C55E]/70"
+                aria-hidden="true"
+              />
+            </>
           )}
-          <span className="w-14 h-14 rounded-full bg-[#16A34A] text-white flex items-center justify-center">
-            <Check className="w-7 h-7" aria-hidden="true" />
-          </span>
+          {!reduceMotion &&
+            SUCCESS_PARTICLES.map((p, idx) => (
+              <motion.span
+                key={idx}
+                aria-hidden="true"
+                className="absolute left-1/2 top-1/2 w-1.5 h-1.5 -ml-0.5 -mt-0.5 rounded-full"
+                style={{ backgroundColor: p.color }}
+                initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+                animate={{ x: p.x, y: p.y, opacity: [0, 1, 0], scale: [0.4, 1, 0.6] }}
+                transition={{ delay: p.delay, duration: 0.9, ease: 'easeOut' }}
+              />
+            ))}
+          <motion.svg
+            viewBox="0 0 52 52"
+            className="w-20 h-20"
+            aria-hidden="true"
+            initial={reduceMotion ? false : { scale: 0.7 }}
+            animate={{ scale: reduceMotion ? 1 : [0.7, 1.08, 1] }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            style={{ transformOrigin: 'center' }}
+          >
+            <circle cx="26" cy="26" r="24" fill="#16A34A" />
+            <motion.path
+              d="M15 27l7.5 7.5L37 19"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={reduceMotion ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: reduceMotion ? 0 : 0.25, duration: 0.45, ease: 'easeOut' }}
+            />
+          </motion.svg>
         </div>
-        <h3 className="text-2xl font-bold text-[#FAFAFA] mb-2">
-          {t.enrollment.successTitle}
-        </h3>
-        <p className="text-sm sm:text-base text-[#B0B0B5] max-w-md mx-auto mb-6">
-          {t.enrollment.successBody}
-        </p>
-        <button
-          type="button"
-          onClick={resetForm}
-          className="px-5 py-2.5 text-sm font-medium text-[#FAFAFA] bg-[#252528] border border-[#303036] hover:bg-[#313135] rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+        <motion.h3
+          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduceMotion ? 0 : 0.3, duration: 0.3 }}
+          className="text-2xl font-bold text-[#FAFAFA] mb-2"
         >
-          {t.enrollment.resetBtn}
-        </button>
+          {t.enrollment.successTitle}
+        </motion.h3>
+        <motion.p
+          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduceMotion ? 0 : 0.4, duration: 0.3 }}
+          className="text-sm sm:text-base text-[#B0B0B5] max-w-md mx-auto"
+        >
+          {t.enrollment.successBody}
+        </motion.p>
       </motion.div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate aria-label={t.enrollment.formTitle}>
+    <form onSubmit={handleSubmit} noValidate aria-label={t.enrollment.formTitle} aria-busy={submitting}>
       <h3 className="text-xl font-bold text-[#FAFAFA] mb-6">
         {t.enrollment.formTitle}
       </h3>
@@ -486,6 +559,7 @@ export function EnrollmentForm({
             id={`${idPrefix}-email`}
             name="email"
             type="email"
+            inputMode="email"
             required
             autoComplete="email"
             value={email}
@@ -507,56 +581,60 @@ export function EnrollmentForm({
           )}
         </div>
 
-        {/* Message (optional) */}
-        <div>
-          <label
-            htmlFor={`${idPrefix}-message`}
-            className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
-          >
-            {t.enrollment.messageLabel}
-          </label>
-          <textarea
-            id={`${idPrefix}-message`}
-            name="message"
-            rows={3}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={t.enrollment.messagePlaceholder}
-            className="w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#E43232] resize-y"
-          />
-        </div>
-
-        {/* Preferred contact time (optional) */}
-        <div>
-          <label
-            htmlFor={`${idPrefix}-contact-time`}
-            className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
-          >
-            {t.enrollment.contactTimeLabel}
-          </label>
-          <div className="relative">
-            <select
-              id={`${idPrefix}-contact-time`}
-              name="preferred_contact_time"
-              value={preferredContactTime}
-              onChange={(e) => setPreferredContactTime(e.target.value)}
-              className={`w-full appearance-none pl-3.5 pr-10 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
-                preferredContactTime ? 'text-[#FAFAFA]' : 'text-[#71717A]'
-              }`}
+        {/* Optional message field (shown only when enabled in Admin) */}
+        {formSettings.showMessage && (
+          <div>
+            <label
+              htmlFor={`${idPrefix}-message`}
+              className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
             >
-              <option value="">{t.enrollment.contactTimePlaceholder}</option>
-              {t.enrollment.contactTimeOptions.map((option) => (
-                <option key={option} value={option} className="bg-[#131316] text-[#FAFAFA]">
-                  {option}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="w-4 h-4 text-[#B0B0B5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
+              {t.enrollment.messageLabel}
+            </label>
+            <textarea
+              id={`${idPrefix}-message`}
+              name="message"
+              rows={3}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder={t.enrollment.messagePlaceholder}
+              className="w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#E43232] resize-y"
             />
           </div>
-        </div>
+        )}
+
+        {/* Optional contact-time field (shown only when enabled in Admin) */}
+        {formSettings.showContactTime && (
+          <div>
+            <label
+              htmlFor={`${idPrefix}-contact-time`}
+              className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
+            >
+              {t.enrollment.contactTimeLabel}
+            </label>
+            <div className="relative">
+              <select
+                id={`${idPrefix}-contact-time`}
+                name="preferred_contact_time"
+                value={preferredContactTime}
+                onChange={(e) => setPreferredContactTime(e.target.value)}
+                className={`w-full appearance-none pl-3.5 pr-10 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
+                  preferredContactTime ? 'text-[#FAFAFA]' : 'text-[#71717A]'
+                }`}
+              >
+                <option value="">{t.enrollment.contactTimePlaceholder}</option>
+                {t.enrollment.contactTimeOptions.map((option) => (
+                  <option key={option} value={option} className="bg-[#131316] text-[#FAFAFA]">
+                    {option}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="w-4 h-4 text-[#B0B0B5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        )}
 
         {/* Required Privacy Policy Consent */}
         <div className="pt-1">
@@ -610,8 +688,8 @@ export function EnrollmentForm({
           )}
         </div>
 
-        {/* Separate optional marketing checkbox (double opt-in) - hidden in preview */}
-        {!isPreviewMode && (
+        {/* Optional marketing checkbox (shown only when enabled in Admin) */}
+        {formSettings.showMarketing && !isPreviewMode && (
           <div>
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input
@@ -640,13 +718,25 @@ export function EnrollmentForm({
           </div>
         )}
 
-        <button
+        <motion.button
           type="submit"
           disabled={submitting}
-          className="w-full py-3 px-6 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
+          aria-busy={submitting}
+          whileTap={reduceMotion || submitting ? undefined : { scale: 0.985 }}
+          className="w-full py-3 px-6 relative overflow-hidden inline-flex items-center justify-center gap-2.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
         >
-          {submitting ? t.enrollment.submittingBtn : t.enrollment.submitBtn}
-        </button>
+          {submitting && !reduceMotion && (
+            <motion.span aria-hidden="true" className="absolute inset-0 overflow-hidden" initial={false}>
+              <motion.span
+                className="absolute inset-y-0 w-1/3 -skew-x-12 bg-white/25"
+                animate={{ x: ['-140%', '380%'] }}
+                transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </motion.span>
+          )}
+          {submitting && <Loader2 className="w-5 h-5 animate-spin shrink-0 relative z-10" aria-hidden="true" />}
+          <span className="relative z-10">{submitting ? t.enrollment.submittingBtn : t.enrollment.submitBtn}</span>
+        </motion.button>
 
         <p className="text-xs text-center text-[#9CA3AF]">
           {t.enrollment.trustNote}
@@ -735,14 +825,12 @@ export function EnrollmentSection({
   onNavigate,
 }: EnrollmentSectionProps) {
   const t = useUiDictionary(lang);
-  const reduceMotion = useReducedMotion();
-  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
 
   return (
     <section id="enrollment" className="scroll-mt-20 py-14 sm:py-24 bg-[#131316]/60 border-b border-[#242429]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left sticky column: Title, Studio reel preview, & alumni social proof */}
+          {/* Left sticky column: Title + illustrative preview above the form */}
           <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-6 min-w-0">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
@@ -766,43 +854,15 @@ export function EnrollmentSection({
                   alt={t.enrollment.videoTitle}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className={`w-full h-full object-cover transition-transform duration-700 ${
-                    isPlayingPreview && !reduceMotion ? 'scale-105' : 'scale-100'
-                  }`}
+                  className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
-                {isPlayingPreview && (
-                  <div
-                    aria-live="polite"
-                    className="absolute inset-x-4 top-4 flex items-center justify-between bg-black/80 border border-white/10 text-[#FAFAFA] px-3.5 py-2 rounded-md text-xs font-medium"
-                  >
-                    <span>{t.enrollment.videoPlaying}</span>
-                    <span className="flex items-end gap-1 h-3" aria-hidden="true">
-                      <span className="w-0.5 bg-[#E43232] h-2 animate-pulse" />
-                      <span className="w-0.5 bg-[#E43232] h-3 animate-pulse" />
-                      <span className="w-0.5 bg-[#E43232] h-1.5 animate-pulse" />
-                    </span>
-                  </div>
-                )}
-
-                <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4">
+                <div className="absolute inset-x-4 bottom-4">
                   <div className="text-[#FAFAFA]">
                     <div className="text-xs text-[#D4D4D8] mb-0.5">{t.enrollment.videoBadge}</div>
                     <div className="text-sm sm:text-base font-semibold">{t.enrollment.videoTitle}</div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsPlayingPreview((prev) => !prev)}
-                    aria-label={isPlayingPreview ? 'Pause studio preview' : 'Play studio preview'}
-                    className="w-11 h-11 rounded-full bg-[#E43232] text-[#0A0A0A] hover:bg-[#F04444] flex items-center justify-center shrink-0 transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
-                  >
-                    {isPlayingPreview ? (
-                      <Pause className="w-5 h-5" aria-hidden="true" />
-                    ) : (
-                      <Play className="w-5 h-5 ml-0.5" aria-hidden="true" />
-                    )}
-                  </button>
                 </div>
               </div>
 
@@ -814,32 +874,6 @@ export function EnrollmentSection({
                   <p className="text-xs sm:text-sm text-[#B0B0B5] mt-0.5">
                     {t.enrollment.studentsLabel}
                   </p>
-                </div>
-
-                <div
-                  className="relative h-11 w-[166px] shrink-0"
-                  role="img"
-                  aria-label="AI-generated placeholder — not real students"
-                >
-                  {PLACEHOLDER_SILHOUETTES.map((p) => (
-                    <svg
-                      key={p.id}
-                      width="38"
-                      height="38"
-                      viewBox="0 0 40 40"
-                      style={{ top: p.top, left: p.left }}
-                      className="absolute rounded-full border-2 border-[#0A0A0A] shadow-sm"
-                      aria-hidden="true"
-                    >
-                      <circle cx="20" cy="20" r="20" fill={p.bg} />
-                      <circle cx="20" cy="14" r="5" fill="#FAFAFA" opacity="0.88" />
-                      <path
-                        d="M9 33c1.8-5.5 6-8.5 11-8.5s9.2 3 11 8.5"
-                        fill="#FAFAFA"
-                        opacity="0.88"
-                      />
-                    </svg>
-                  ))}
                 </div>
               </div>
               <p className="text-xs text-[#9CA3AF]">

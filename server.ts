@@ -179,21 +179,12 @@ function getSocialLinksConfig(): Array<{ id: 'yt' | 'tiktok' | 'tg' | 'ig'; labe
 }
 
 const CONTENT_SETTING_KEYS = [
-  'hero_title_ro',
-  'hero_title_en',
-  'hero_title_ru',
-  'hero_subtitle_ro',
-  'hero_subtitle_en',
-  'hero_subtitle_ru',
-  'cta_primary_ro',
-  'cta_primary_en',
-  'cta_primary_ru',
-  'cta_secondary_ro',
-  'cta_secondary_en',
-  'cta_secondary_ru',
   'site_contact_phone',
   'site_contact_email',
   'site_brand_subline',
+  'form_show_message',
+  'form_show_contact_time',
+  'form_show_marketing',
 ] as const;
 
 const CONTENT_JSON_KEYS = [
@@ -265,9 +256,14 @@ function getContentPayload() {
       ru: parseJsonMap('legal_docs_ru'),
     },
     contacts: {
-      phone: content.site_contact_phone || '+373 60 000 202',
-      email: content.site_contact_email || 'admissions@2bmediaschool.md',
-      brandSubline: content.site_brand_subline || 'Create The Next',
+      phone: content.site_contact_phone || '',
+      email: content.site_contact_email || '',
+      brandSubline: content.site_brand_subline || '',
+    },
+    formSettings: {
+      showMessage: content.form_show_message === 'true',
+      showContactTime: content.form_show_contact_time === 'true',
+      showMarketing: content.form_show_marketing === 'true',
     },
   };
 }
@@ -293,10 +289,10 @@ const SEO_SETTING_KEYS = [
 ] as const;
 
 const SEO_DEFAULTS: Record<(typeof SEO_SETTING_KEYS)[number], string> = {
-  seo_site_name: '2B Media School',
+  seo_site_name: '',
   seo_canonical_base: '',
   seo_allow_indexing: 'true',
-  seo_default_og_image: '/og-image.png',
+  seo_default_og_image: '',
   seo_google_verification: '',
   seo_home_title_ro: '',
   seo_home_title_en: '',
@@ -509,6 +505,20 @@ app.get('/api/public/seo', (_req, res) => {
   res.json({ seo: getSeoSettings() });
 });
 
+function isValidEmailAddress(raw: string): boolean {
+  const value = String(raw || '').trim().toLowerCase();
+  if (!value || value.length > 180) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || local.length > 64) return false;
+  if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+  if (!/^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+$/.test(local)) return false;
+  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain)) return false;
+  return /\.[a-z]{2,}$/.test(domain);
+}
+
 app.post('/api/public/leads', async (req, res) => {
   const ip = getClientIp(req);
   if (!checkRateLimit(`lead_ip:${ip}`, 10, 15 * 60 * 1000)) {
@@ -523,9 +533,9 @@ app.post('/api/public/leads', async (req, res) => {
     return;
   }
 
-  // 2. Time-trap check (minimum 2s)
+  // 2. Time-trap check (minimum ~1s; autofill users can legitimately be fast)
   const openedAt = Number(body.form_opened_at || 0);
-  if (openedAt > 0 && Date.now() - openedAt < 1800) {
+  if (openedAt > 0 && Date.now() - openedAt < 900) {
     res.status(400).json({ error: 'Submitted too quickly', code: 'spam_timetrap' });
     return;
   }
@@ -557,8 +567,7 @@ app.post('/api/public/leads', async (req, res) => {
     fieldErrors.phone = 'invalid_phone';
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  if (!email || !emailRegex.test(email) || email.length > 180) {
+  if (!isValidEmailAddress(email)) {
     fieldErrors.email = 'invalid_email';
   }
 
@@ -1089,20 +1098,25 @@ app.put('/api/admin/settings/content', checkSameOrigin, requireAuth(['admin', 'e
     }
   }
 
+  if (body.formSettings && typeof body.formSettings === 'object' && !Array.isArray(body.formSettings)) {
+    const formSettings = body.formSettings as Record<string, unknown>;
+    if (typeof formSettings.showMessage === 'boolean') {
+      upsert.run('form_show_message', formSettings.showMessage ? 'true' : 'false', now);
+    }
+    if (typeof formSettings.showContactTime === 'boolean') {
+      upsert.run('form_show_contact_time', formSettings.showContactTime ? 'true' : 'false', now);
+    }
+    if (typeof formSettings.showMarketing === 'boolean') {
+      upsert.run('form_show_marketing', formSettings.showMarketing ? 'true' : 'false', now);
+    }
+  }
+
   if (body.dictionary && typeof body.dictionary === 'object' && !Array.isArray(body.dictionary)) {
     const dictMap = body.dictionary as Record<string, unknown>;
     for (const lang of ['ro', 'en', 'ru'] as const) {
       if (dictMap[lang] && typeof dictMap[lang] === 'object' && !Array.isArray(dictMap[lang])) {
         const sanitizedTree = sanitizeContentTree(dictMap[lang]) as Record<string, unknown>;
         upsert.run(`site_texts_${lang}`, JSON.stringify(sanitizedTree), now);
-
-        const hero = sanitizedTree.hero as Record<string, unknown> | undefined;
-        if (hero && typeof hero === 'object') {
-          if (typeof hero.title === 'string') upsert.run(`hero_title_${lang}`, hero.title, now);
-          if (typeof hero.subtitle === 'string') upsert.run(`hero_subtitle_${lang}`, hero.subtitle, now);
-          if (typeof hero.cta === 'string') upsert.run(`cta_primary_${lang}`, hero.cta, now);
-          if (typeof hero.secondaryCta === 'string') upsert.run(`cta_secondary_${lang}`, hero.secondaryCta, now);
-        }
       }
     }
   }
@@ -1616,7 +1630,7 @@ app.post('/api/admin/courses', checkSameOrigin, requireAuth(['admin', 'editor'])
         String(b.teacher_role_ro || ''),
         String(b.teacher_role_en || ''),
         String(b.teacher_role_ru || ''),
-        String(b.teacher_photo_url || '/avatars/mentor-1.svg'),
+        String(b.teacher_photo_url || ''),
         now,
         now
       );
@@ -1688,7 +1702,7 @@ app.put('/api/admin/courses/:id', checkSameOrigin, requireAuth(['admin', 'editor
     String(b.teacher_role_ro || ''),
     String(b.teacher_role_en || ''),
     String(b.teacher_role_ru || ''),
-    String(b.teacher_photo_url || '/avatars/mentor-1.svg'),
+    String(b.teacher_photo_url || ''),
     now,
     id
   );
@@ -1757,7 +1771,7 @@ app.post('/api/admin/courses/:id/duplicate', checkSameOrigin, requireAuth(['admi
       String(src.teacher_role_ro || ''),
       String(src.teacher_role_en || ''),
       String(src.teacher_role_ru || ''),
-      String(src.teacher_photo_url || '/avatars/mentor-1.svg'),
+      String(src.teacher_photo_url || ''),
       now,
       now
     );

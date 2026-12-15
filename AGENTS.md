@@ -3,7 +3,7 @@ AI coding agent onboarding and architecture specification for 2B Media School (R
 Last updated: 2026-12-09
 
 PROJECT SUMMARY
-Multilingual media production school web application in Chisinau, Moldova (public languages: ro default at /, en at /en, ru at /ru; /ro also resolves). Includes public landing sections, course/news/legal detail pages, GDPR-compliant lead capture form, applications CRM (Заявки), CMS, SEO manager, full website text/contacts/legal editor, and Telegram/SMTP notifications.
+Multilingual online media production school web application (operator Rubinden Group SRL, Moldova; public languages: ro default at /, en at /en, ru at /ru; /ro also resolves). All public texts, contacts, legal docs and SEO are served exclusively from the database (Admin panel); frontend code contains no text defaults. Includes public landing sections, course/news/legal detail pages, GDPR-compliant lead capture form, applications CRM (Заявки), CMS, SEO manager, full website text/contacts/legal editor, and Telegram/SMTP notifications.
 
 TECH STACK AND RUNTIME
 Runtime: Node.js >= 22.x (uses built-in node:sqlite DatabaseSync in WAL mode with foreign_keys = ON).

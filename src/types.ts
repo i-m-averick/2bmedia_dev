@@ -190,11 +190,18 @@ export interface SiteContacts {
   brandSubline: string;
 }
 
+export interface FormSettings {
+  showMessage: boolean;
+  showContactTime: boolean;
+  showMarketing: boolean;
+}
+
 export interface SiteContentPayload {
   content: Record<string, string>;
   dictionary: Partial<Record<Lang, Record<string, unknown>>>;
   legal: Partial<Record<Lang, Record<string, unknown>>>;
   contacts: SiteContacts;
+  formSettings?: FormSettings;
 }
 
 

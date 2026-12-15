@@ -14,10 +14,6 @@ interface BreadcrumbItem {
   href?: string;
 }
 
-function getHomeLabel(lang: Lang): string {
-  return lang === 'ru' ? 'Главная' : lang === 'en' ? 'Home' : 'Acasă';
-}
-
 function Breadcrumbs({
   items,
   onNavigate,
@@ -84,7 +80,7 @@ export function CourseDetailPage({
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6">
         <Breadcrumbs
           items={[
-            { label: getHomeLabel(lang), href: homeHref },
+            { label: t.brandName, href: homeHref },
             { label: t.nav.courses, href: `${homeHref}#courses` },
             { label: name },
           ]}
@@ -209,7 +205,7 @@ export function NewsListPage({
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <Breadcrumbs
           items={[
-            { label: getHomeLabel(lang), href: homeHref },
+            { label: t.brandName, href: homeHref },
             { label: t.news.allTitle },
           ]}
           onNavigate={onNavigate}
@@ -281,7 +277,7 @@ export function NewsDetailPage({
       <article className="max-w-[820px] mx-auto px-4 sm:px-6">
         <Breadcrumbs
           items={[
-            { label: getHomeLabel(lang), href: homeHref },
+            { label: t.brandName, href: homeHref },
             { label: t.nav.news, href: newsListHref },
             { label: title },
           ]}
@@ -350,7 +346,7 @@ export function LegalPage({
       <div className="max-w-[820px] mx-auto px-4 sm:px-6">
         <Breadcrumbs
           items={[
-            { label: getHomeLabel(lang), href: homeHref },
+            { label: t.brandName, href: homeHref },
             { label: doc.title },
           ]}
           onNavigate={onNavigate}
@@ -369,9 +365,11 @@ export function LegalPage({
         </a>
 
         <div className="glass-card rounded-xl p-6 sm:p-10">
-          <div className="text-xs text-[#B0B0B5] mb-2 tabular-nums">
-            Rubinden Group SRL · {doc.updatedAt}
-          </div>
+          {doc.updatedAt && (
+            <div className="text-xs text-[#B0B0B5] mb-2 tabular-nums">
+              {doc.updatedAt}
+            </div>
+          )}
           <h1 className="text-3xl font-bold tracking-tight text-[#FAFAFA] mb-8 pb-5 border-b border-[#242429]">
             {doc.title}
           </h1>
@@ -380,7 +378,7 @@ export function LegalPage({
             {doc.sections.map((s) => (
               <section key={s.heading}>
                 <h2 className="text-lg font-semibold text-[#FAFAFA] mb-2">{s.heading}</h2>
-                {s.paragraphs.map((p, idx) => (
+                {(Array.isArray(s.paragraphs) ? s.paragraphs : []).map((p, idx) => (
                   <p key={idx} className="text-sm sm:text-base text-[#B0B0B5] leading-relaxed mb-2">
                     {p}
                   </p>

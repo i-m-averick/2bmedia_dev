@@ -1,5 +1,7 @@
 import { db } from './db.ts';
 import { hashPassword } from './security.ts';
+import { NEUTRAL_DICTIONARY, NEUTRAL_SEO } from './neutralContent.ts';
+import { NEUTRAL_LEGAL } from './neutralLegal.ts';
 
 export function seedInitialData(): void {
   const now = new Date().toISOString();
@@ -42,35 +44,35 @@ export function seedInitialData(): void {
       'Producție Video și Regie Comercială',
       'Video Production & Commercial Directing',
       'Видеопроизводство и коммерческая режиссура',
-      'De la scenariu și lumină de studio până la filmare cu camere cinema și montaj narativ complet.',
-      'From scriptwriting and studio lighting to cinema camera operation and narrative editing.',
-      'От сценария и студийного света до съёмки на кинокамеры и финального монтажа.',
-      '<p>Programul de Producție Video este conceput pentru creatori care vor să stăpânească întregul ciclu de producție: pre-producție, storyboard, iluminare în trei puncte, operare gimbal și colorizare în DaVinci Resolve.</p><p>Fiecare student lucrează în echipe reale pe platoul școlii și livrează două proiecte comerciale pentru portofoliu.</p>',
-      '<p>The Video Production program covers the complete production pipeline: pre-production, storyboarding, three-point studio lighting, gimbal operation, and color grading in DaVinci Resolve.</p><p>Every student works in small studio crews and completes two commercial portfolio pieces.</p>',
-      '<p>Программа видеопроизводства охватывает весь цикл создания видео: препродакшн, раскадровку, постановку студийного света, работу со стабилизатором и цветокоррекцию в DaVinci Resolve.</p><p>Каждый студент работает в съёмочной группе в студии школы и собирает два коммерческих кейса в портфолио.</p>',
-      '<ul><li>Modul 1: Dramaturgie vizuală și pre-producție</li><li>Modul 2: Optică, expunere și operare cameră</li><li>Modul 3: Lumină de studio și sunet pe platou</li><li>Modul 4: Montaj și colorizare DaVinci Resolve</li></ul>',
-      '<ul><li>Module 1: Visual Storytelling & Pre-Production</li><li>Module 2: Optics, Exposure & Camera Movement</li><li>Module 3: Studio Lighting & Location Sound</li><li>Module 4: Editing & DaVinci Resolve Grading</li></ul>',
-      '<ul><li>Модуль 1: Визуальная драматургия и препродакшн</li><li>Модуль 2: Оптика, экспозиция и работа с камерой</li><li>Модуль 3: Студийный свет и запись звука на площадке</li><li>Модуль 4: Монтаж и цветокоррекция в DaVinci Resolve</li></ul>',
-      'Creatori de conținut, operatori începători, specialiști de marketing și antreprenori media.',
-      'Content creators, aspiring camera operators, brand marketers, and independent producers.',
-      'Создатели контента, начинающие операторы, маркетологи и продюсеры брендов.',
-      'Hibrid: sesiuni practice în studio (Chișinău) + review săptămânal online',
-      'Hybrid: hands-on studio labs (Chisinau) + weekly online critique',
-      'Гибрид: практика в студии (Кишинёв) + еженедельные онлайн-разборы',
-      '8 săptămâni (48 ore practice)',
-      '8 weeks (48 studio hours)',
-      '8 недель (48 часов практики)',
+      'Producție video și regie comercială: de la idee la montaj.',
+      'Video production and commercial directing: from idea to edit.',
+      'Видеопроизводство и коммерческая режиссура: от идеи до монтажа.',
+      '<p>Detalii despre programă se publică înainte de lansare.</p>',
+      '<p>Programme details will be published before launch.</p>',
+      '<p>Детали программы будут опубликованы перед запуском.</p>',
+      '<p>Detalii despre structura programului vor fi publicate înainte de lansare.</p>',
+      '<p>Programme structure details will be published before launch.</p>',
+      '<p>Детали структуры программы будут опубликованы перед запуском.</p>',
+      'Detalii despre publicul-țintă se publică înainte de lansare.',
+      'Audience details will be published before launch.',
+      'Подробности об аудитории будут опубликованы перед запуском.',
+      'Formatul se confirmă la înscriere',
+      'Format confirmed on enrollment',
+      'Формат уточняется при записи',
+      'Durata se confirmă la înscriere',
+      'Duration confirmed on enrollment',
+      'Длительность уточняется при записи',
       'Curs Producție Video și Regie — 2B Media School',
       'Video Production & Directing Course — 2B Media School',
       'Курс видеопроизводства и режиссуры — 2B Media School',
-      'Învață producție video practică în studioul 2B Media School: cameră, lumină, montaj și portofoliu.',
-      'Master practical video production at 2B Media School: cinema rigs, lighting, editing, and portfolio.',
-      'Освойте практическое видеопроизводство в 2B Media School: камера, свет, монтаж и портфолио.',
-      'Moraru Alexandru',
-      'Regizor comercial & Director de imagine',
-      'Commercial Director & Cinematographer',
-      'Коммерческий режиссёр и оператор-постановщик',
-      '/avatars/mentor-1.svg',
+      'Producție video și regie comercială — 2B Media School.',
+      'Video production and commercial directing — 2B Media School.',
+      'Видеопроизводство и коммерческая режиссура — 2B Media School.',
+      '',
+      '',
+      '',
+      '',
+      '',
       now,
       now
     );
@@ -82,35 +84,35 @@ export function seedInitialData(): void {
       'SMM, Reels și Storytelling Digital',
       'SMM, Reels & Digital Storytelling',
       'SMM, Reels и цифровой сторителлинг',
-      'Strategie editorială, formate scurte verticale, producție mobilă și analiză de retenție.',
-      'Editorial strategy, short-form vertical video, mobile rigging, and audience retention analytics.',
-      'Редакционная стратегия, короткие вертикальные форматы, мобильная съёмка и аналитика удержания.',
-      '<p>Cursul îmbină gândirea strategică de brand cu producția rapidă de conținut vertical pentru Instagram, TikTok și YouTube Shorts. Vei construi un sistem editorial sustenabil fără improvizații.</p>',
-      '<p>This course combines brand editorial strategy with agile vertical video production for Instagram, TikTok, and YouTube Shorts. You will build a repeatable editorial engine grounded in real metrics.</p>',
-      '<p>Курс объединяет бренд-стратегию с быстрым производством вертикального контента для Instagram, TikTok и YouTube Shorts. Вы построите системный контент-план на основе метрик удержания.</p>',
-      '<ul><li>Modul 1: Arhitectura brandului și poziționare</li><li>Modul 2: Scenarii pentru formate scurte și hook-uri</li><li>Modul 3: Filmare și montaj pe smartphone și mirrorless</li><li>Modul 4: Metrici de retenție și planificare editorială</li></ul>',
-      '<ul><li>Module 1: Brand Architecture & Positioning</li><li>Module 2: Short-Form Hooks & Scripting</li><li>Module 3: Mobile & Mirrorless Production Workflows</li><li>Module 4: Retention Analytics & Publishing Systems</li></ul>',
-      '<ul><li>Модуль 1: Архитектура бренда и позиционирование</li><li>Модуль 2: Сценарии коротких видео и удержание внимания</li><li>Модуль 3: Мобильная и беззеркальная съёмка</li><li>Модуль 4: Аналитика охватов и редакционный календарь</li></ul>',
-      'Manageri SMM, creatori independenți, echipe de comunicare și proprietari de afaceri.',
-      'Social media managers, solo creators, communications teams, and founders.',
-      'SMM-специалисты, авторы блогов, команды коммуникаций и владельцы бизнеса.',
-      'Ateliere live în grup restrâns + feedback aplicat pe conturi reale',
-      'Live small-group workshops + applied feedback on real channels',
-      'Живые воркшопы в малых группах + разбор реальных аккаунтов',
-      '6 săptămâni (32 ore aplicate)',
-      '6 weeks (32 applied hours)',
-      '6 недель (32 практических часа)',
+      'SMM și storytelling digital: conținut pentru rețelele sociale.',
+      'SMM and digital storytelling: content for social media.',
+      'SMM и цифровой сторителлинг: контент для соцсетей.',
+      '<p>Detalii despre programă se publică înainte de lansare.</p>',
+      '<p>Programme details will be published before launch.</p>',
+      '<p>Детали программы будут опубликованы перед запуском.</p>',
+      '<p>Detalii despre structura programului vor fi publicate înainte de lansare.</p>',
+      '<p>Programme structure details will be published before launch.</p>',
+      '<p>Детали структуры программы будут опубликованы перед запуском.</p>',
+      'Detalii despre publicul-țintă se publică înainte de lansare.',
+      'Audience details will be published before launch.',
+      'Подробности об аудитории будут опубликованы перед запуском.',
+      'Formatul se confirmă la înscriere',
+      'Format confirmed on enrollment',
+      'Формат уточняется при записи',
+      'Durata se confirmă la înscriere',
+      'Duration confirmed on enrollment',
+      'Длительность уточняется при записи',
       'Curs SMM și Storytelling Digital — 2B Media School',
       'SMM & Digital Storytelling Course — 2B Media School',
       'Курс SMM и цифрового сторителлинга — 2B Media School',
-      'Creează strategii SMM și conținut video vertical care captează atenția în mod organic.',
-      'Build data-informed SMM strategies and short-form video series at 2B Media School.',
-      'Создавайте системный SMM и вертикальный видеоконтент в 2B Media School.',
-      'Dumitraș Maria',
-      'Strateg editorial & Producător conținut vertical',
-      'Editorial Strategist & Short-Form Producer',
-      'Контент-стратег и продюсер коротких видео',
-      '/avatars/mentor-2.svg',
+      'SMM, Reels și storytelling digital — 2B Media School.',
+      'SMM, Reels and digital storytelling — 2B Media School.',
+      'SMM, Reels и цифровой сторителлинг — 2B Media School.',
+      '',
+      '',
+      '',
+      '',
+      '',
       now,
       now
     );
@@ -122,35 +124,35 @@ export function seedInitialData(): void {
       'Podcasting și Inginerie de Sunet',
       'Podcasting & Broadcast Sound Design',
       'Подкастинг и саунд-дизайн',
-      'Înregistrare multitrack în studio tratat acustic, interviu jurnalistic și masterizare audio.',
-      'Multitrack recording in acoustically treated rooms, editorial interviewing, and broadcast mastering.',
-      'Многоканальная запись в акустической студии, ведение интервью и мастеринг подкастов.',
-      '<p>Înveți să produci podcasturi audio și video la standard de broadcast: alegerea microfoanelor dinamice și cu condensator, tratament acustic, editare curată și distribuție pe platforme majore.</p>',
-      '<p>Learn to produce broadcast-grade audio and video podcasts: dynamic and condenser mic selection, acoustic setup, clean dialogue editing, loudness normalization, and multi-platform distribution.</p>',
-      '<p>Научитесь выпускать аудио- и видеоподкасты вещательного качества: подбор микрофонов, работа с акустикой, чистка диалогов, выравнивание громкости LUFS и дистрибуция.</p>',
-      '<ul><li>Modul 1: Formatarea show-ului și tehnica interviului</li><li>Modul 2: Microfoane, preamplificatoare și acustică</li><li>Modul 3: Editare dialogue și reducere zgomot</li><li>Modul 4: Masterizare LUFS și distribuție RSS/YouTube</li></ul>',
-      '<ul><li>Module 1: Show Formatting & Interview Craft</li><li>Module 2: Microphones, Preamps & Room Acoustics</li><li>Module 3: Dialogue Editing & Noise Restoration</li><li>Module 4: LUFS Mastering & RSS/YouTube Distribution</li></ul>',
-      '<ul><li>Модуль 1: Формат шоу и техника интервью</li><li>Модуль 2: Микрофоны, предусилители и акустика</li><li>Модуль 3: Чистка речи и монтаж дорожек</li><li>Модуль 4: Мастеринг LUFS и публикация на платформах</li></ul>',
-      'Jurnaliști, realizatori de podcast, producători audio și echipe de comunicare internă.',
-      'Journalists, podcast hosts, audio producers, and brand communications leads.',
-      'Журналисты, ведущие подкастов, аудиопродюсеры и корпоративные медиакоманды.',
-      'Laborator practic în studioul audio 2B Media School',
-      'Hands-on studio lab inside the 2B Media School audio booth',
-      'Практическая лаборатория в звукозаписывающей студии 2B Media School',
-      '6 săptămâni (30 ore în studio)',
-      '6 weeks (30 studio hours)',
-      '6 недель (30 часов в студии)',
+      'Podcasting și inginerie de sunet pentru emisiuni audio.',
+      'Podcasting and sound design for audio shows.',
+      'Подкастинг и саунд-дизайн для аудиопрограмм.',
+      '<p>Detalii despre programă se publică înainte de lansare.</p>',
+      '<p>Programme details will be published before launch.</p>',
+      '<p>Детали программы будут опубликованы перед запуском.</p>',
+      '<p>Detalii despre structura programului vor fi publicate înainte de lansare.</p>',
+      '<p>Programme structure details will be published before launch.</p>',
+      '<p>Детали структуры программы будут опубликованы перед запуском.</p>',
+      'Detalii despre publicul-țintă se publică înainte de lansare.',
+      'Audience details will be published before launch.',
+      'Подробности об аудитории будут опубликованы перед запуском.',
+      'Formatul se confirmă la înscriere',
+      'Format confirmed on enrollment',
+      'Формат уточняется при записи',
+      'Durata se confirmă la înscriere',
+      'Duration confirmed on enrollment',
+      'Длительность уточняется при записи',
       'Curs Podcasting și Sunet — 2B Media School',
       'Podcasting & Sound Design Course — 2B Media School',
       'Курс подкастинга и звукорежиссуры — 2B Media School',
-      'Produci propriul episod pilot în studioul tratat acustic al 2B Media School.',
-      'Record, edit, and master your pilot episode inside the 2B Media School audio studio.',
-      'Запишите и сведите пилотный выпуск подкаста в профессиональной студии 2B Media School.',
-      'Toma Vladislav',
-      'Inginer de sunet & Producător broadcast',
-      'Sound Engineer & Broadcast Producer',
-      'Звукорежиссёр и саунд-продюсер',
-      '/avatars/mentor-3.svg',
+      'Podcasting și inginerie de sunet — 2B Media School.',
+      'Podcasting and sound design — 2B Media School.',
+      'Подкастинг и саунд-дизайн — 2B Media School.',
+      '',
+      '',
+      '',
+      '',
+      '',
       now,
       now
     );
@@ -162,85 +164,38 @@ export function seedInitialData(): void {
       'Motion Design și Post-Producție Avansată',
       'Motion Design & Editorial Post-Production',
       'Моушн-дизайн и продвинутый постпродакшн',
-      'Grafică animată 2D/3D, tipografie cinetică, compositing și pachete vizuale pentru televiziune și digital.',
-      '2D/3D motion graphics, kinetic typography, compositing, and broadcast identity packages.',
-      '2D/3D моушн-графика, кинетическая типографика, композитинг и визуальные пакеты для медиа.',
-      '<p>Stăpânești animația grafică în After Effects și sisteme modulare de titrare pentru documentare, spoturi comerciale și canale media digitale.</p>',
-      '<p>Master motion graphics in After Effects, kinetic typography systems, compositing, and modular title packages built for documentaries, commercials, and digital media channels.</p>',
-      '<p>Освойте анимационную графику в After Effects, кинетическую типографику, композитинг и модульные титры для документальных фильмов, рекламы и цифровых каналов.</p>',
-      '<ul><li>Modul 1: Principiile mișcării și curbe de animație</li><li>Modul 2: Tipografie cinetică și sisteme de titrare</li><li>Modul 3: Compositing, tracking și key-ing</li><li>Modul 4: Showreel final și livrare multi-format</li></ul>',
-      '<ul><li>Module 1: Motion Principles & Graph Editor Curves</li><li>Module 2: Kinetic Typography & Title Systems</li><li>Module 3: Compositing, Tracking & Keying</li><li>Module 4: Final Showreel & Multi-Aspect Delivery</li></ul>',
-      '<ul><li>Модуль 1: Принципы анимации и работа с графиками скорости</li><li>Модуль 2: Кинетическая типографика и системы титров</li><li>Модуль 3: Композитинг, трекинг и кеинг</li><li>Модуль 4: Финальный шоурил и экспорт под все форматы</li></ul>',
-      'Designeri grafici, editori video și creatori care vor să adauge animație profesională în proiecte.',
-      'Graphic designers, video editors, and visual storytellers expanding into motion craft.',
-      'Графические дизайнеры, видеомонтажёры и авторы, желающие добавить профессиональную анимацию.',
-      'Laborator pe stații calibrate + mentorat individual pe proiect',
-      'Calibrated workstation lab + 1-on-1 project mentorship',
-      'Лаборатория на откалиброванных рабочих станциях + менторство по проектам',
-      '10 săptămâni (56 ore practică și mentorat)',
-      '10 weeks (56 hours lab & mentorship)',
-      '10 недель (56 часов практики и менторства)',
+      'Motion design și post-producție video.',
+      'Motion design and video post-production.',
+      'Моушн-дизайн и видеопостпродакшн.',
+      '<p>Detalii despre programă se publică înainte de lansare.</p>',
+      '<p>Programme details will be published before launch.</p>',
+      '<p>Детали программы будут опубликованы перед запуском.</p>',
+      '<p>Detalii despre structura programului vor fi publicate înainte de lansare.</p>',
+      '<p>Programme structure details will be published before launch.</p>',
+      '<p>Детали структуры программы будут опубликованы перед запуском.</p>',
+      'Detalii despre publicul-țintă se publică înainte de lansare.',
+      'Audience details will be published before launch.',
+      'Подробности об аудитории будут опубликованы перед запуском.',
+      'Formatul se confirmă la înscriere',
+      'Format confirmed on enrollment',
+      'Формат уточняется при записи',
+      'Durata se confirmă la înscriere',
+      'Duration confirmed on enrollment',
+      'Длительность уточняется при записи',
       'Curs Motion Design și Post-Producție — 2B Media School',
       'Motion Design & Post-Production Course — 2B Media School',
       'Курс моушн-дизайна и постпродакшна — 2B Media School',
-      'Construiește un showreel solid de motion design cu mentori din industria de producție.',
-      'Build a studio-ready motion design showreel with industry mentors at 2B Media School.',
-      'Соберите сильный шоурил по моушн-дизайну с менторами-практиками в 2B Media School.',
-      'Ciobanu Elena',
-      'Art Director Motion & Post-Producție',
-      'Motion Art Director & Lead Editor',
-      'Арт-директор моушн-дизайна и постпродакшна',
-      '/avatars/mentor-4.svg',
+      'Motion design și post-producție — 2B Media School.',
+      'Motion design and post-production — 2B Media School.',
+      'Моушн-дизайн и постпродакшн — 2B Media School.',
+      '',
+      '',
+      '',
+      '',
+      '',
       now,
       now
     );
-  } else {
-    const teacherBackfill: Array<[string, string, string, string, string, string]> = [
-      [
-        'Moraru Alexandru',
-        'Regizor comercial & Director de imagine',
-        'Commercial Director & Cinematographer',
-        'Коммерческий режиссёр и оператор-постановщик',
-        '/avatars/mentor-1.svg',
-        'video-production-directing',
-      ],
-      [
-        'Dumitraș Maria',
-        'Strateg editorial & Producător conținut vertical',
-        'Editorial Strategist & Short-Form Producer',
-        'Контент-стратег и продюсер коротких видео',
-        '/avatars/mentor-2.svg',
-        'smm-digital-storytelling',
-      ],
-      [
-        'Toma Vladislav',
-        'Inginer de sunet & Producător broadcast',
-        'Sound Engineer & Broadcast Producer',
-        'Звукорежиссёр и саунд-продюсер',
-        '/avatars/mentor-3.svg',
-        'podcasting-sound-design',
-      ],
-      [
-        'Ciobanu Elena',
-        'Art Director Motion & Post-Producție',
-        'Motion Art Director & Lead Editor',
-        'Арт-директор моушн-дизайна и постпродакшна',
-        '/avatars/mentor-4.svg',
-        'motion-design-editing',
-      ],
-    ];
-    const updateTeacher = db.prepare(
-      `UPDATE courses SET
-         teacher_name = ?,
-         teacher_role_ro = ?,
-         teacher_role_en = ?,
-         teacher_role_ru = ?,
-         teacher_photo_url = ?
-       WHERE slug = ? AND teacher_name = ''`
-    );
-    for (const row of teacherBackfill) {
-      updateTeacher.run(row[0], row[1], row[2], row[3], row[4], row[5]);
-    }
   }
 
   const newsCount = (db.prepare('SELECT COUNT(*) as c FROM news').get() as { c: number }).c;
@@ -254,7 +209,7 @@ export function seedInitialData(): void {
         seo_title_ro, seo_title_en, seo_title_ru,
         seo_desc_ro, seo_desc_en, seo_desc_ru,
         created_at, updated_at
-      ) VALUES (?, 'published', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const aiNewsItems = [
@@ -602,41 +557,41 @@ export function seedInitialData(): void {
         'Am nevoie de experiență anterioară sau echipament propriu pentru a începe?',
         'Do I need prior experience or personal camera gear to start?',
         'Нужен ли предыдущий опыт или собственная техника для старта?',
-        'Nu este necesară experiență prealabilă pentru grupele de bază. Studioul 2B Media School pune la dispoziție camere, lumini, microfoane și stații de montaj pe durata orelor practice.',
-        'No prior experience is required for foundation cohorts. The 2B Media School studio provides cameras, lighting, microphones, and editing workstations during all lab hours.',
-        'Предыдущий опыт для базовых групп не требуется. Студия 2B Media School предоставляет камеры, свет, микрофоны и монтажные станции на время всех практических занятий.',
+        'Disponibilitatea echipamentelor și necesitatea experienței anterioare se confirmă la înscriere.',
+        'Equipment availability and any experience prerequisites are confirmed on enrollment.',
+        'Доступность оборудования и требования к опыту уточняются при записи.',
       ],
       [
         'În ce limbi se desfășoară cursurile și materialele de studiu?',
         'Which languages are classes and course materials delivered in?',
         'На каких языках проходят занятия и учебные материалы?',
-        'Grupele sunt organizate în limbile română și rusă, iar materialele de suport și ghidurile tehnice sunt disponibile și în engleză.',
-        'Cohorts run in Romanian and Russian tracks, with supplementary technical guides and terminology briefs available in English.',
-        'Занятия проходят в группах на румынском и русском языках, а дополнительные методические материалы доступны также на английском.',
+        'Limbile de desfășurare se confirmă la înscriere.',
+        'Teaching languages are confirmed on enrollment.',
+        'Языки обучения уточняются при записи.',
       ],
       [
         'Care este formatul și programul orelor practice?',
         'What is the schedule and format of practical classes?',
         'В каком формате и по какому графику проходят занятия?',
-        'Cursurile au loc de două ori pe săptămână, seara (18:30–21:00) sau în weekend, combinând ateliere în studioul din Chișinău cu sesiuni online de feedback.',
-        'Sessions take place twice weekly in the evening (18:30–21:00) or on weekends, combining Chisinau studio labs with online review workshops.',
-        'Занятия проходят два раза в неделю в вечернее время (18:30–21:00) или по выходным, сочетая практику в студии в Кишинёве и онлайн-разборы.',
+        'Programul și formatul se confirmă la înscriere.',
+        'Schedule and format are confirmed on enrollment.',
+        'Расписание и формат уточняются при записи.',
       ],
       [
         'Câți studenți sunt într-o grupă?',
         'How many students are in each cohort?',
         'Сколько человек занимается в одной группе?',
-        'Lucrăm în grupe restrânse, astfel încât fiecare student să lucreze direct cu echipamentele și să primească feedback individual de la mentor.',
-        'Cohorts are kept small so every student operates studio gear directly and receives individual mentor critique.',
-        'Группы формируются в компактных составах, чтобы каждый студент работал с оборудованием напрямую и получал персональную обратную связь от ментора.',
+        'Mărimea grupelor se confirmă la înscriere.',
+        'Cohort size is confirmed on enrollment.',
+        'Размер групп уточняется при записи.',
       ],
       [
         'Ce conține portofoliul la finalizarea cursului?',
         'What portfolio deliverables do graduates complete?',
         'Какое портфолио остаётся у выпускников после окончания курса?',
-        'Fiecare program se încheie cu 1–2 proiecte reale realizate de la brief până la livrare finală.',
-        'Every track concludes with 1–2 practical projects taken from brief to final delivery.',
-        'Каждая программа завершается 1–2 практическими проектами от брифа до финального рендера.',
+        'Conținutul proiectelor practice se prezintă la începutul programului.',
+        'Practical project details are presented at the start of the programme.',
+        'Детали практических проектов представляются в начале программы.',
       ],
       [
         'Primesc un certificat la absolvire?',
@@ -650,17 +605,17 @@ export function seedInitialData(): void {
         'Pot participa persoane sub 18 ani?',
         'Can applicants under 18 enroll?',
         'Могут ли обучаться абитуриенты младше 18 лет?',
-        'Participanții cu vârsta între 15 și 17 ani se pot înscrie cu acordul scris al părintelui sau tutorelui legal, conform Politicii privind minorii.',
-        'Applicants aged 15–17 may enroll with written consent from a parent or legal guardian in accordance with our Minors Policy.',
-        'Участники в возрасте 15–17 лет могут поступать при наличии письменного согласия родителя или законного представителя согласно Политике в отношении несовершеннолетних.',
+        'Participarea minorilor se realizează conform vârstei minime aplicabile programului, confirmată la înscriere, cu acordul reprezentantului legal.',
+        'Minors may participate subject to the programme minimum age, confirmed on enrollment, with legal-representative consent.',
+        'Участие несовершеннолетних — при достижении минимального возраста программы, подтверждаемого при записи, с согласия законного представителя.',
       ],
       [
         'Cum se desfășoară procesul de înscriere după trimiterea formularului?',
         'What happens after I submit the enrollment form?',
         'Как проходит зачисление после отправки заявки?',
-        'Un reprezentant 2B Media School vă contactează în cel mai scurt timp după înscriere pentru a confirma direcția aleasă și programul.',
-        'A 2B Media School representative reaches out promptly after enrollment to confirm your chosen track and schedule.',
-        'Представитель 2B Media School свяжется с вами в кратчайшие сроки после регистрации для подтверждения направления и расписания.',
+        'Un reprezentant 2B Media School vă contactează după înscriere pentru a confirma direcția aleasă și detaliile programului.',
+        'A 2B Media School representative will contact you after enrollment to confirm your chosen track and programme details.',
+        'Представитель 2B Media School свяжется с вами после регистрации для подтверждения выбранного направления и деталей программы.',
       ],
       [
         'Se oferă mentorat și după finalizarea cursului?',
@@ -674,9 +629,9 @@ export function seedInitialData(): void {
         'Cum sunt protejate datele mele personale la înscriere?',
         'How is my personal data protected when applying?',
         'Как защищены мои персональные данные при подаче заявки?',
-        'Datele sunt prelucrate exclusiv de Rubinden Group SRL în conformitate cu GDPR și legislația Republicii Moldova, cu stocare securizată și posibilitate de ștergere la cerere.',
-        'All applicant data is processed strictly by Rubinden Group SRL under GDPR and Moldovan data protection law, with encrypted storage and deletion upon request.',
-        'Персональные данные обрабатываются исключительно компанией Rubinden Group SRL в соответствии с GDPR и законодательством Молдовы, с возможностью удаления по запросу.',
+        'Datele sunt prelucrate conform Politicii de confidențialitate publicate pe site și pot fi șterse la cerere.',
+        'Data is processed under the Privacy Policy published on this site and can be deleted upon request.',
+        'Данные обрабатываются согласно Политике конфиденциальности на этом сайте и могут быть удалены по запросу.',
       ],
     ];
 
@@ -686,6 +641,12 @@ export function seedInitialData(): void {
   }
 
   db.prepare("UPDATE leads SET course_slug = 'video-production-directing' WHERE course_slug = ''").run();
+
+  // One-time neutralisation of previously seeded unverified content in existing DBs.
+  neutralizeExistingContent(now);
+
+  // One-time label fixes for existing DBs (first-name field, phone placeholder).
+  applyContentV2(now);
 
   // Default social links (YT, TT, TG, IG) editable via Admin
   const insertSettingIfMissing = db.prepare(
@@ -699,5 +660,274 @@ export function seedInitialData(): void {
   ];
   for (const [k, v] of defaultSocials) {
     insertSettingIfMissing.run(k, v, now);
+  }
+
+  // Initial public texts/legal/SEO are seeded into the DB once (first run or when
+  // rows are absent). From then on they live only in app_settings and are edited
+  // via Admin -> Content/SEO tabs. No text defaults exist in frontend code.
+  insertSettingIfMissing.run('site_brand_subline', 'Create The Next', now);
+  // Optional enrollment-form fields stay hidden until enabled in Admin -> Content.
+  insertSettingIfMissing.run('form_show_message', 'false', now);
+  insertSettingIfMissing.run('form_show_contact_time', 'false', now);
+  insertSettingIfMissing.run('form_show_marketing', 'false', now);
+  for (const lang of ['ro', 'en', 'ru'] as const) {
+    insertSettingIfMissing.run(`site_texts_${lang}`, JSON.stringify(NEUTRAL_DICTIONARY[lang]), now);
+    insertSettingIfMissing.run(`legal_docs_${lang}`, JSON.stringify(NEUTRAL_LEGAL[lang]), now);
+  }
+  for (const [k, v] of Object.entries(NEUTRAL_SEO)) {
+    insertSettingIfMissing.run(k, v, now);
+  }
+}
+
+const NEUTRAL_FLAG_KEY = 'content_neutralized_v1';
+
+const SEEDED_NEWS_SLUGS = [
+  'openai-gpt-5-announcement-multimodal-reasoning',
+  'sora-video-generation-commercial-workflows',
+  'elevenlabs-multilingual-voice-cloning-broadcasting',
+  'runway-gen-3-alpha-cinematic-video-generation',
+  'adobe-firefly-video-generative-fill-premiere',
+  'meta-movie-gen-media-foundation-models',
+  'suno-udio-ai-music-production-broadcast-standards',
+  'davinci-resolve-neural-engine-ai-tools-update',
+  'ai-driven-retention-analytics-short-form-video',
+  'virtual-production-led-volumes-unreal-engine-ai',
+  'generative-ai-ethics-copyright-creative-industry',
+  'automated-ai-subtitling-localization-workflows',
+  'ai-scriptwriting-dramaturgy-commercial-spots',
+  'neural-color-grading-cinematic-looks-ai',
+  'future-of-media-schools-ai-era-moldova',
+];
+
+// Fill only keys missing from an existing DB JSON tree (admin values always win).
+function fillMissingKeys(target: Record<string, unknown>, defaults: Record<string, unknown>): void {
+  for (const [key, def] of Object.entries(defaults)) {
+    if (target[key] === undefined) {
+      target[key] = def;
+    } else if (
+      def !== null && typeof def === 'object' && !Array.isArray(def) &&
+      target[key] !== null && typeof target[key] === 'object' && !Array.isArray(target[key])
+    ) {
+      fillMissingKeys(target[key] as Record<string, unknown>, def as Record<string, unknown>);
+    }
+  }
+}
+
+function neutralizeExistingContent(now: string): void {
+  try {
+    const flag = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(NEUTRAL_FLAG_KEY) as { value: string } | undefined;
+    if (flag) return;
+
+    // Atomic: either every neutralisation lands together with the flag, or none does.
+    db.exec('BEGIN IMMEDIATE');
+
+    const genericFull = ['<p>Detalii despre programă se publică înainte de lansare.</p>', '<p>Programme details will be published before launch.</p>', '<p>Детали программы будут опубликованы перед запуском.</p>'];
+    const genericProgram = ['<p>Detalii despre structura programului vor fi publicate înainte de lansare.</p>', '<p>Programme structure details will be published before launch.</p>', '<p>Детали структуры программы будут опубликованы перед запуском.</p>'];
+    const genericAudience = ['Detalii despre publicul-țintă se publică înainte de lansare.', 'Audience details will be published before launch.', 'Подробности об аудитории будут опубликованы перед запуском.'];
+    const genericFormat = ['Formatul se confirmă la înscriere', 'Format confirmed on enrollment', 'Формат уточняется при записи'];
+    const genericDuration = ['Durata se confirmă la înscriere', 'Duration confirmed on enrollment', 'Длительность уточняется при записи'];
+
+    // seedDurationRo/seedTeacher are the exact values the old seed wrote: rows that
+    // an admin has since edited no longer match and are left untouched.
+    const courseBriefs: Record<string, { brief: string[]; seoDesc: string[]; seedDurationRo: string; seedTeacher: string }> = {
+      'video-production-directing': {
+        brief: ['Producție video și regie comercială: de la idee la montaj.', 'Video production and commercial directing: from idea to edit.', 'Видеопроизводство и коммерческая режиссура: от идеи до монтажа.'],
+        seoDesc: ['Producție video și regie comercială — 2B Media School.', 'Video production and commercial directing — 2B Media School.', 'Видеопроизводство и коммерческая режиссура — 2B Media School.'],
+        seedDurationRo: '8 săptămâni (48 ore practice)',
+        seedTeacher: 'Moraru Alexandru',
+      },
+      'smm-digital-storytelling': {
+        brief: ['SMM și storytelling digital: conținut pentru rețelele sociale.', 'SMM and digital storytelling: content for social media.', 'SMM и цифровой сторителлинг: контент для соцсетей.'],
+        seoDesc: ['SMM, Reels și storytelling digital — 2B Media School.', 'SMM, Reels and digital storytelling — 2B Media School.', 'SMM, Reels и цифровой сторителлинг — 2B Media School.'],
+        seedDurationRo: '6 săptămâni (32 ore aplicate)',
+        seedTeacher: 'Dumitraș Maria',
+      },
+      'podcasting-sound-design': {
+        brief: ['Podcasting și inginerie de sunet pentru emisiuni audio.', 'Podcasting and sound design for audio shows.', 'Подкастинг и саунд-дизайн для аудиопрограмм.'],
+        seoDesc: ['Podcasting și inginerie de sunet — 2B Media School.', 'Podcasting and sound design — 2B Media School.', 'Подкастинг и саунд-дизайн — 2B Media School.'],
+        seedDurationRo: '6 săptămâni (30 ore în studio)',
+        seedTeacher: 'Toma Vladislav',
+      },
+      'motion-design-editing': {
+        brief: ['Motion design și post-producție video.', 'Motion design and video post-production.', 'Моушн-дизайн и видеопостпродакшн.'],
+        seoDesc: ['Motion design și post-producție — 2B Media School.', 'Motion design and post-production — 2B Media School.', 'Моушн-дизайн и постпродакшн — 2B Media School.'],
+        seedDurationRo: '10 săptămâni (56 ore practică și mentorat)',
+        seedTeacher: 'Ciobanu Elena',
+      },
+    };
+
+    const updateCourse = db.prepare(
+      `UPDATE courses SET
+         brief_ro = ?, brief_en = ?, brief_ru = ?,
+         full_ro = ?, full_en = ?, full_ru = ?,
+         program_ro = ?, program_en = ?, program_ru = ?,
+         audience_ro = ?, audience_en = ?, audience_ru = ?,
+         format_ro = ?, format_en = ?, format_ru = ?,
+         duration_ro = ?, duration_en = ?, duration_ru = ?,
+         seo_desc_ro = ?, seo_desc_en = ?, seo_desc_ru = ?,
+         teacher_name = '', teacher_role_ro = '', teacher_role_en = '', teacher_role_ru = '', teacher_photo_url = '',
+         updated_at = ?
+       WHERE slug = ? AND duration_ro = ? AND teacher_name = ?`
+    );
+    for (const [slug, data] of Object.entries(courseBriefs)) {
+      updateCourse.run(
+        ...data.brief, ...genericFull, ...genericProgram, ...genericAudience,
+        ...genericFormat, ...genericDuration, ...data.seoDesc, now, slug, data.seedDurationRo, data.seedTeacher
+      );
+    }
+
+    const newsPlaceholders = SEEDED_NEWS_SLUGS.map(() => '?').join(', ');
+    db.prepare(`UPDATE news SET status = 'draft', updated_at = ? WHERE slug IN (${newsPlaceholders})`).run(now, ...SEEDED_NEWS_SLUGS);
+
+    const faqAnswers: Array<[string, string, string, string, string]> = [
+      ['Am nevoie de experiență anterioară sau echipament propriu pentru a începe?', 'Disponibilitatea echipamentelor și necesitatea experienței anterioare se confirmă la înscriere.', 'Equipment availability and any experience prerequisites are confirmed on enrollment.', 'Доступность оборудования и требования к опыту уточняются при записи.', 'Nu este necesară experiență prealabilă pentru grupele de bază. Studioul 2B Media School pune la dispoziție camere, lumini, microfoane și stații de montaj pe durata orelor practice.'],
+      ['În ce limbi se desfășoară cursurile și materialele de studiu?', 'Limbile de desfășurare se confirmă la înscriere.', 'Teaching languages are confirmed on enrollment.', 'Языки обучения уточняются при записи.', 'Grupele sunt organizate în limbile română și rusă, iar materialele de suport și ghidurile tehnice sunt disponibile și în engleză.'],
+      ['Care este formatul și programul orelor practice?', 'Programul și formatul se confirmă la înscriere.', 'Schedule and format are confirmed on enrollment.', 'Расписание и формат уточняются при записи.', 'Cursurile au loc de două ori pe săptămână, seara (18:30–21:00) sau în weekend, combinând ateliere în studioul din Chișinău cu sesiuni online de feedback.'],
+      ['Câți studenți sunt într-o grupă?', 'Mărimea grupelor se confirmă la înscriere.', 'Cohort size is confirmed on enrollment.', 'Размер групп уточняется при записи.', 'Lucrăm în grupe restrânse, astfel încât fiecare student să lucreze direct cu echipamentele și să primească feedback individual de la mentor.'],
+      ['Ce conține portofoliul la finalizarea cursului?', 'Conținutul proiectelor practice se prezintă la începutul programului.', 'Practical project details are presented at the start of the programme.', 'Детали практических проектов представляются в начале программы.', 'Fiecare program se încheie cu 1–2 proiecte reale realizate de la brief până la livrare finală.'],
+      ['Pot participa persoane sub 18 ani?', 'Participarea minorilor se realizează conform vârstei minime aplicabile programului, confirmată la înscriere, cu acordul reprezentantului legal.', 'Minors may participate subject to the programme minimum age, confirmed on enrollment, with legal-representative consent.', 'Участие несовершеннолетних — при достижении минимального возраста программы, подтверждаемого при записи, с согласия законного представителя.', 'Participanții cu vârsta între 15 și 17 ani se pot înscrie cu acordul scris al părintelui sau tutorelui legal, conform Politicii privind minorii.'],
+      ['Cum se desfășoară procesul de înscriere după trimiterea formularului?', 'Un reprezentant 2B Media School vă contactează după înscriere pentru a confirma direcția aleasă și detaliile programului.', 'A 2B Media School representative will contact you after enrollment to confirm your chosen track and programme details.', 'Представитель 2B Media School свяжется с вами после регистрации для подтверждения выбранного направления и деталей программы.', 'Un reprezentant 2B Media School vă contactează în cel mai scurt timp după înscriere pentru a confirma direcția aleasă și programul.'],
+      ['Cum sunt protejate datele mele personale la înscriere?', 'Datele sunt prelucrate conform Politicii de confidențialitate publicate pe site și pot fi șterse la cerere.', 'Data is processed under the Privacy Policy published on this site and can be deleted upon request.', 'Данные обрабатываются согласно Политике конфиденциальности на этом сайте и могут быть удалены по запросу.', 'Datele sunt prelucrate exclusiv de Rubinden Group SRL în conformitate cu GDPR și legislația Republicii Moldova, cu stocare securizată și posibilitate de ștergere la cerere.'],
+    ];
+    // Guarded by the exact seeded RO answer: admin-edited answers stay untouched.
+    const updateFaq = db.prepare('UPDATE faqs SET answer_ro = ?, answer_en = ?, answer_ru = ?, updated_at = ? WHERE question_ro = ? AND answer_ro = ?');
+    for (const [q, ro, en, ru, seedAnswerRo] of faqAnswers) {
+      updateFaq.run(ro, en, ru, now, q, seedAnswerRo);
+    }
+
+    // Clear only the exact placeholder contacts seeded by older builds.
+    db.prepare("UPDATE app_settings SET value = '', updated_at = ? WHERE key = 'site_contact_phone' AND value = '+373 60 000 202'").run(now);
+    db.prepare("UPDATE app_settings SET value = '', updated_at = ? WHERE key = 'site_contact_email' AND value = 'admissions@2bmediaschool.md'").run(now);
+    // Legacy single-string hero/cta keys are superseded by site_texts_* JSON.
+    const legacyKeys = [
+      'hero_title_ro', 'hero_title_en', 'hero_title_ru',
+      'hero_subtitle_ro', 'hero_subtitle_en', 'hero_subtitle_ru',
+      'cta_primary_ro', 'cta_primary_en', 'cta_primary_ru',
+      'cta_secondary_ro', 'cta_secondary_en', 'cta_secondary_ru',
+    ];
+    db.prepare(`DELETE FROM app_settings WHERE key IN (${legacyKeys.map(() => '?').join(', ')})`).run(...legacyKeys);
+
+    // Scrub/repair DB-held dictionaries and legal docs.
+    const textMarkers = ['Alex M.', 'Maria D.', 'Vlad T.', '60 000 202', 'have completed practical training', 'прошли программы практической подготовки', 'Elena Moraru', '18:30–21:00', 'Chișinău', 'Chisinau', 'Кишинёв', 'Кишинев'];
+    const legalMarkers = ['București 68', 'Bucuresti', 'privacy@2bmediaschool', '15–17', '15 și 17', '(GA4)', 'sub îndrumarea mentorului', 'under mentor supervision', 'под руководством ментора', 'Chișinău', 'Chisinau', 'Кишинёв', 'Кишинев'];
+    const upsertSetting = db.prepare(
+      'INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at'
+    );
+    for (const lang of ['ro', 'en', 'ru'] as const) {
+      const textKey = `site_texts_${lang}`;
+      const textRow = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(textKey) as { value: string } | undefined;
+      if (textRow) {
+        if (textMarkers.some((m) => textRow.value.includes(m))) {
+          upsertSetting.run(textKey, JSON.stringify(NEUTRAL_DICTIONARY[lang]), now);
+        } else {
+          try {
+            const parsed = JSON.parse(textRow.value) as Record<string, unknown>;
+            const before = JSON.stringify(parsed);
+            fillMissingKeys(parsed, NEUTRAL_DICTIONARY[lang] as unknown as Record<string, unknown>);
+            const after = JSON.stringify(parsed);
+            if (after !== before) upsertSetting.run(textKey, after, now);
+          } catch { /* keep row as-is */ }
+        }
+      }
+      const legalKey = `legal_docs_${lang}`;
+      const legalRow = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(legalKey) as { value: string } | undefined;
+      if (legalRow && legalMarkers.some((m) => legalRow.value.includes(m))) {
+        upsertSetting.run(legalKey, JSON.stringify(NEUTRAL_LEGAL[lang]), now);
+      } else if (legalRow) {
+        // Fill only missing documents/keys; existing admin content always wins.
+        try {
+          const parsed = JSON.parse(legalRow.value) as Record<string, unknown>;
+          const before = JSON.stringify(parsed);
+          for (const [docSlug, neutralDoc] of Object.entries(NEUTRAL_LEGAL[lang])) {
+            if (parsed[docSlug] === undefined) {
+              parsed[docSlug] = neutralDoc;
+            } else if (parsed[docSlug] !== null && typeof parsed[docSlug] === 'object' && !Array.isArray(parsed[docSlug])) {
+              fillMissingKeys(parsed[docSlug] as Record<string, unknown>, neutralDoc as unknown as Record<string, unknown>);
+            }
+          }
+          const after = JSON.stringify(parsed);
+          if (after !== before) upsertSetting.run(legalKey, after, now);
+        } catch { /* keep row as-is */ }
+      }
+    }
+
+    // Drop stale SEO overrides containing unverified claims; neutral values are
+    // re-seeded right after this migration via INSERT OR IGNORE.
+    const seoRows = db.prepare("SELECT key, value FROM app_settings WHERE key LIKE 'seo_home_%' OR key LIKE 'seo_og_%'").all() as Array<{ key: string; value: string }>;
+    const seoMarkers = ['mentori din industrie', 'industry mentors', 'наставниками-практиками', '(Rubinden Group SRL)'];
+    for (const row of seoRows) {
+      if (seoMarkers.some((m) => row.value.includes(m))) {
+        db.prepare('DELETE FROM app_settings WHERE key = ?').run(row.key);
+      }
+    }
+
+    db.prepare('INSERT OR IGNORE INTO app_settings (key, value, updated_at) VALUES (?, ?, ?)').run(NEUTRAL_FLAG_KEY, '1', now);
+    db.exec('COMMIT');
+  } catch {
+    try { db.exec('ROLLBACK'); } catch { /* no active transaction */ }
+    // Neutralisation is best-effort at startup; never block server boot.
+  }
+}
+
+const CONTENT_V2_FLAG = 'content_updated_v2';
+
+// Exact-match label fixes in already-seeded site_texts_* rows: first-name-only
+// field and a phone placeholder that no longer duplicates the dial code shown
+// by the country selector. Admin-customised values are preserved.
+function applyContentV2(now: string): void {
+  try {
+    const flag = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(CONTENT_V2_FLAG) as { value: string } | undefined;
+    if (flag) return;
+
+    const replacements: Array<{ lang: 'ro' | 'en' | 'ru'; path: string; from: string; to: string }> = [
+      { lang: 'ro', path: 'enrollment.nameLabel', from: 'Nume și prenume', to: 'Prenume' },
+      { lang: 'ro', path: 'enrollment.namePlaceholder', from: 'Nume și prenume', to: 'Prenume' },
+      { lang: 'ro', path: 'enrollment.errors.name', from: 'Introduceți numele complet (minim 2 caractere).', to: 'Introduceți prenumele (minim 2 caractere).' },
+      { lang: 'ro', path: 'enrollment.phonePlaceholder', from: '+373 __ ___ ___', to: '69 123 456' },
+      { lang: 'en', path: 'enrollment.nameLabel', from: 'Full name', to: 'First name' },
+      { lang: 'en', path: 'enrollment.namePlaceholder', from: 'Full name', to: 'First name' },
+      { lang: 'en', path: 'enrollment.errors.name', from: 'Please enter your full name (at least 2 characters).', to: 'Please enter your first name (at least 2 characters).' },
+      { lang: 'en', path: 'enrollment.phonePlaceholder', from: '+373 __ ___ ___', to: '69 123 456' },
+      { lang: 'ru', path: 'enrollment.nameLabel', from: 'Имя и фамилия', to: 'Имя' },
+      { lang: 'ru', path: 'enrollment.namePlaceholder', from: 'Имя и фамилия', to: 'Имя' },
+      { lang: 'ru', path: 'enrollment.errors.name', from: 'Укажите имя и фамилию (минимум 2 символа).', to: 'Укажите имя (минимум 2 символа).' },
+      { lang: 'ru', path: 'enrollment.phonePlaceholder', from: '+373 __ ___ ___', to: '69 123 456' },
+    ];
+
+    db.exec('BEGIN IMMEDIATE');
+    const upsertSetting = db.prepare(
+      'INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at'
+    );
+    for (const lang of ['ro', 'en', 'ru'] as const) {
+      const key = `site_texts_${lang}`;
+      const row = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(key) as { value: string } | undefined;
+      if (!row) continue;
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(row.value) as Record<string, unknown>;
+      } catch {
+        continue;
+      }
+      let changed = false;
+      for (const r of replacements.filter((x) => x.lang === lang)) {
+        const parts = r.path.split('.');
+        let target: Record<string, unknown> | undefined = parsed;
+        for (const part of parts.slice(0, -1)) {
+          const next: unknown = target?.[part];
+          target = next !== null && typeof next === 'object' && !Array.isArray(next) ? (next as Record<string, unknown>) : undefined;
+        }
+        const leaf = parts[parts.length - 1];
+        if (target && target[leaf] === r.from) {
+          target[leaf] = r.to;
+          changed = true;
+        }
+      }
+      if (changed) upsertSetting.run(key, JSON.stringify(parsed), now);
+    }
+    db.prepare('INSERT OR IGNORE INTO app_settings (key, value, updated_at) VALUES (?, ?, ?)').run(CONTENT_V2_FLAG, '1', now);
+    db.exec('COMMIT');
+  } catch {
+    try { db.exec('ROLLBACK'); } catch { /* no active transaction */ }
+    // Best-effort at startup; never block server boot.
   }
 }
