@@ -6,6 +6,7 @@ import { pickLocalized, shouldShowKicker } from '../lib/i18n';
 import { useFormSettings, useUiDictionary } from '../lib/siteContentContext';
 import { captureInitialAttribution, trackAnalyticsEvent, trackLeadConversion } from '../lib/tracking';
 import type { Course, Lang } from '../types';
+import { SuccessCheck } from './SuccessCheck';
 import { InternationalPhoneField, resolvePhoneDetails, resolveValidPhone } from './InternationalPhoneField';
 
 interface EnrollmentSectionProps {
@@ -41,17 +42,6 @@ function isValidEmailAddress(raw: string): boolean {
   if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain)) return false;
   return /\.[a-z]{2,}$/.test(domain);
 }
-
-const SUCCESS_PARTICLES = [
-  { x: -44, y: -30, color: '#22C55E', delay: 0.15 },
-  { x: 0, y: -52, color: '#FAFAFA', delay: 0.22 },
-  { x: 44, y: -30, color: '#F87171', delay: 0.18 },
-  { x: 54, y: 6, color: '#22C55E', delay: 0.28 },
-  { x: 38, y: 38, color: '#FAFAFA', delay: 0.2 },
-  { x: -38, y: 38, color: '#F87171', delay: 0.26 },
-  { x: -54, y: 6, color: '#FAFAFA', delay: 0.32 },
-  { x: 8, y: 54, color: '#22C55E', delay: 0.24 },
-];
 
 export function EnrollmentForm({
   lang,
@@ -335,84 +325,8 @@ export function EnrollmentForm({
         aria-live="polite"
         tabIndex={-1}
       >
-        <div className="relative mx-auto w-20 h-20 mb-5">
-          {!reduceMotion && (
-            <>
-              {/* Looping pulse rings emanating from the check */}
-              <motion.span
-                animate={{ scale: [0.72, 1.65], opacity: [0.5, 0] }}
-                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeOut' }}
-                className="absolute inset-0 rounded-full border-2 border-[#22C55E]"
-                aria-hidden="true"
-              />
-              <motion.span
-                animate={{ scale: [0.72, 1.65], opacity: [0.35, 0] }}
-                transition={{ duration: 2.6, delay: 1.3, repeat: Infinity, ease: 'easeOut' }}
-                className="absolute inset-0 rounded-full border border-[#22C55E]/70"
-                aria-hidden="true"
-              />
-              {/* Slowly rotating dashed orbit */}
-              <motion.span
-                animate={{ rotate: 360 }}
-                transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-                className="absolute -inset-4 rounded-full border border-dashed border-[#22C55E]/35"
-                aria-hidden="true"
-              />
-            </>
-          )}
-          {!reduceMotion &&
-            SUCCESS_PARTICLES.map((p, idx) => (
-              <motion.span
-                key={idx}
-                aria-hidden="true"
-                className="absolute left-1/2 top-1/2 w-1.5 h-1.5 -ml-0.5 -mt-0.5 rounded-full"
-                style={{ backgroundColor: p.color }}
-                animate={{
-                  x: [0, p.x * 0.45, 0],
-                  y: [0, p.y * 0.45, 0],
-                  opacity: [0.35, 0.95, 0.35],
-                  scale: [0.8, 1.15, 0.8],
-                }}
-                transition={{
-                  duration: 3.2,
-                  delay: idx * 0.38,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              />
-            ))}
-          {/* Gentle breathing loop around the drawn-in check */}
-          <motion.div
-            animate={reduceMotion ? { scale: 1 } : { scale: [1, 1.04, 1] }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { duration: 3, delay: 0.8, repeat: Infinity, ease: 'easeInOut' }
-            }
-          >
-            <motion.svg
-              viewBox="0 0 52 52"
-              className="w-20 h-20"
-              aria-hidden="true"
-              initial={reduceMotion ? false : { scale: 0.7 }}
-              animate={{ scale: reduceMotion ? 1 : [0.7, 1.08, 1] }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              style={{ transformOrigin: 'center' }}
-            >
-              <circle cx="26" cy="26" r="24" fill="#16A34A" />
-              <motion.path
-                d="M15 27l7.5 7.5L37 19"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={reduceMotion ? false : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ delay: reduceMotion ? 0 : 0.25, duration: 0.45, ease: 'easeOut' }}
-              />
-            </motion.svg>
-          </motion.div>
+        <div className="flex justify-center mb-5">
+          <SuccessCheck size={80} />
         </div>
         <motion.h3
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
