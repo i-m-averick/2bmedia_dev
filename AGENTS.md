@@ -143,24 +143,5 @@ GIT AND SECURITY POLICY
 Work in agent/<short-task-slug> branches from main. Stage only task files, review staged diff for secrets and artifacts, run npm run lint and npm run build, then commit and push the working branch to origin. Never push directly to main, never force push, never run git reset --hard or git clean -fd. Do not ask the user for passwords or tokens in chat; use the official browser/device authorization flow.
 Do not publish content, deploy to production, merge protected branches or spend money without explicit authorization.
 
-TELEGRAM GROUP STATUS UPDATES (MANDATORY)
-After completing each task, send a brief status update to the "Rubinden Group" Telegram supergroup (chat ID -1004313630284) via:
-node scripts/notify_tg_group.mjs "эмодзи + краткое описание"
-Rules:
-- Language: Russian only.
-- Style: plain language, no commit hashes, no file paths, no tech jargon. Like a director's summary.
-- Emojis: use as status markers at the start of each line.
-  ✅ Готово / работает
-  🔄 Делаем / в работе
-  ⚠️ Блок / проблема
-  🚀 Публикация / деплой
-  🔧 Исправление
-  ✨ Новая фича
-  📋 Общая сводка
-- Content: what was done, what's next, any blockers. Short sentences.
-- Forbidden: PII, secrets, internal file paths, .env values, commit hashes.
-- Run this AFTER successful lint + build, as the final step of task completion.
-- Examples:
-  node scripts/notify_tg_group.mjs "✅ Форма заявки подключена к Telegram-уведомлениям"
-  node scripts/notify_tg_group.mjs "🔄 Делаем: автопубликация в TikTok"
-  node scripts/notify_tg_group.mjs "⚠️ Блок: не указан личный чат для уведомлений"
+TELEGRAM GROUP STATUS UPDATES (OPTIONAL / MANUAL)
+Never send Telegram notifications automatically. Always ask the user for explicit confirmation via a prompt before sending any message to the "Rubinden Group" Telegram supergroup. If the user declines or does not confirm, do not execute the notification script.
