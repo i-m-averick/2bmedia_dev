@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Edit3, X, Check } from 'lucide-react';
 import { adminFetchJson } from '../../lib/adminApi';
 import type { AdminUser } from '../../types';
 
@@ -20,6 +20,11 @@ export function AdminUsersTab({
   const [newPassword, setNewPassword] = useState('');
   const [deleting, setDeleting] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editRole, setEditRole] = useState<'admin' | 'editor' | 'manager'>('manager');
+  const [editPassword, setEditPassword] = useState('');
   const [statusMessage, setStatusMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const createUser = async (e: React.FormEvent) => {
@@ -42,6 +47,45 @@ export function AdminUsersTab({
       onUsersReload();
     } catch {
       setStatusMessage({ type: 'err', text: 'Ошибка сети при создании пользователя.' });
+    }
+  };
+
+  const startEdit = (u: AdminUser) => {
+    setEditingUser(u);
+    setEditName(u.name);
+    setEditEmail(u.email);
+    setEditRole(u.role);
+    setEditPassword('');
+    setStatusMessage(null);
+  };
+
+  const updateveratrolUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    setStatusMessage(null);
+    try {
+      const body: Record<string, unknown> = {
+        name: editName,
+        email: editEmail,
+        role: editRole,
+      };
+      if (editPassword) {
+        body.password = editPassword;
+      }
+      const res = await adminFetchJson(`/api/admin/users/${editingUser.id}`, token, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        setStatusMessage({ type: 'err', text: res.errorMessage || 'Не удалось обновить пользователя.' });
+        return;
+      }
+      setEditingUser(null);
+      setStatusMessage({ type: 'ok', text: 'Пользователь успешно обновлён.' });
+      onUsersReload();
+    } catch {
+      setStatusMessage({ type: 'err', text: 'Ошибка сети при обновлении пользователя.' });
     }
   };
 
@@ -78,38 +122,51 @@ export function AdminUsersTab({
     );
   }
 
-  const renderDeleteControls = (u: AdminUser) =>
-    u.id !== currentUser.id ? (
-      confirmDeleteId === u.id ? (
-        <div className="flex items-center gap-1.5">
+  const renderActions = (u: AdminUser) => (
+    <div className="flex items-center justify-end gap-2">
+      <button
+        type="button"
+        onClick={() => startEdit(u)}
+        className="p-1.5 text-[#1D4ED8] border border-blue-200 rounded-md hover:bg-blue-50"
+        aria-label="Редактировать пользователя"
+        title="Редактировать"
+      >
+        <Edit3 className="w-4 h-4" />
+      </button>
+      {u.id !== currentUser.id ? (
+        confirmDeleteId === u.id ? (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void deleteUser(u.id)}
+              disabled={deleting === u.id}
+              className="px-2 py-1 text-[11px] font-semibold text-white bg-[#DC2626] rounded hover:bg-[#B91C1C] disabled:opacity-50"
+            >
+              Подтвердить
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteId(null)}
+              className="px-2 py-1 text-[11px] text-[#4B505E] bg-white border border-[#D4D4CE] rounded"
+            >
+              Отмена
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
-            onClick={() => void deleteUser(u.id)}
+            onClick={() => setConfirmDeleteId(u.id)}
             disabled={deleting === u.id}
-            className="px-2 py-1 text-[11px] font-semibold text-white bg-[#DC2626] rounded hover:bg-[#B91C1C] disabled:opacity-50"
+            className="p-1.5 text-[#B91C1C] border border-red-200 rounded-md hover:bg-red-50 disabled:opacity-50"
+            aria-label="Удалить пользователя"
+            title="Удалить"
           >
-            Подтвердить
+            <Trash2 className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setConfirmDeleteId(null)}
-            className="px-2 py-1 text-[11px] text-[#4B505E] bg-white border border-[#D4D4CE] rounded"
-          >
-            Отмена
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setConfirmDeleteId(u.id)}
-          disabled={deleting === u.id}
-          className="p-1.5 text-[#B91C1C] border border-red-200 rounded-md hover:bg-red-50 disabled:opacity-50"
-          aria-label="Удалить пользователя"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
-      )
-    ) : null;
+        )
+      ) : null}
+    </div>
+  );
 
   return (
     <div className="space-y-6 w-full min-w-0">
@@ -195,7 +252,7 @@ export function AdminUsersTab({
                       </span>
                     </td>
                     <td className="py-2.5 px-4">
-                      <div className="flex justify-end">{renderDeleteControls(u)}</div>
+                      <div className="flex justify-end">{renderActions(u)}</div>
                     </td>
                   </tr>
                 ))}
@@ -215,11 +272,90 @@ export function AdminUsersTab({
                   {u.role}
                 </span>
               </div>
-              <div className="shrink-0">{renderDeleteControls(u)}</div>
+              <div className="shrink-0">{renderActions(u)}</div>
             </div>
           ))}
         </div>
       </div>
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E2E2DC] pb-3">
+              <h3 className="text-base font-bold text-[#14161F]">Редактировать пользователя</h3>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                className="text-[#6C7280] hover:text-[#14161F]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={updateveratrolUser} className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#4B505E] mb-1">Имя</label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-[#D4D4CE] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4B505E] mb-1">Email</label>
+                <input
+                  type="email"
+                  required
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-[#D4D4CE] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4B505E] mb-1">Роль</label>
+                <select
+                  value={editRole}
+                  onChange={(e) => setEditRole(e.target.value as 'admin' | 'editor' | 'manager')}
+                  className="w-full px-3 py-2 text-xs border border-[#D4D4CE] rounded-lg bg-white"
+                >
+                  <option value="manager">Менеджер</option>
+                  <option value="editor">Редактор</option>
+                  <option value="admin">Администратор</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4B505E] mb-1">Новый пароль (оставьте пустым, чтобы не менять)</label>
+                <input
+                  type="password"
+                  minLength={10}
+                  placeholder="От 10 символов"
+                  value={editPassword}
+                  onChange={(e) => setEditPassword(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-[#D4D4CE] rounded-lg"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 text-xs text-[#4B505E] bg-white border border-[#D4D4CE] rounded-lg hover:bg-gray-50"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF]"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Сохранить</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

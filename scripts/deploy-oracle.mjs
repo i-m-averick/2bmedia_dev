@@ -32,15 +32,15 @@ async function main() {
   const envPath = path.resolve(process.cwd(), '.env');
   const envExamplePath = path.resolve(process.cwd(), '.env.example');
 
-  let domain = '2bmediaschool.md';
+  let domain = '2bmediaschool.com';
 
   if (!fs.existsSync(envPath)) {
     if (fs.existsSync(envExamplePath)) {
       fs.copyFileSync(envExamplePath, envPath);
       console.log('✓ Copied .env from .env.example');
     } else {
-      const defaultEnv = `DOMAIN=2bmediaschool.md
-APP_URL=https://2bmediaschool.md
+      const defaultEnv = `DOMAIN=2bmediaschool.com
+APP_URL=https://2bmediaschool.com
 ADMIN_SETUP_TOKEN=secure_setup_token_change_me
 SESSION_SECRET=${crypto.randomBytes(32).toString('hex')}
 TRUST_PROXY=true

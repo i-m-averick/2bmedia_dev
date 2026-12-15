@@ -968,7 +968,7 @@ app.post('/api/admin/users', checkSameOrigin, requireAuth(['admin']), async (req
 // ============================================================
 app.delete('/api/admin/users/:id', checkSameOrigin, requireAuth(['admin']), (req: AuthenticatedRequest, res) => {
   const id = Number(req.params.id);
-  const existing = db.prepare('SELECT id, email FROM users WHERE id = ?').get(id) as { id: number; email: string } | undefined;
+  const existing = db.prepare('SELECT id, email, role FROM users WHERE id = ?').get(id) as { id: number; email: string; role: string } | undefined;
   if (!existing) {
     res.status(404).json({ error: 'User not found' });
     return;
@@ -977,9 +977,79 @@ app.delete('/api/admin/users/:id', checkSameOrigin, requireAuth(['admin']), (req
     res.status(400).json({ error: 'Cannot delete yourself' });
     return;
   }
+  if (existing.role === 'admin') {
+    const adminCount = (db.prepare("SELECT COUNT(*) as cnt FROM users WHERE role = 'admin'").get() as { cnt: number }).cnt;
+    if (adminCount <= 1) {
+      res.status(400).json({ error: 'Cannot delete the last remaining administrator' });
+      return;
+    }
+  }
   db.prepare('DELETE FROM users WHERE id = ?').run(id);
   writeAudit(req.user!.sub, req.user!.email, 'user_deleted', 'user', id, existing.email);
   res.json({ ok: true });
+});
+
+app.patch('/api/admin/users/:id', checkSameOrigin, requireAuth(['admin']), async (req: AuthenticatedRequest, res) => {
+  const id = Number(req.params.id);
+  const existing = db.prepare('SELECT id, email, name, role FROM users WHERE id = ?').get(id) as { id: number; email: string; name: string; role: string } | undefined;
+  if (!existing) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+
+  const body = req.body || {};
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : existing.email;
+  const name = typeof body.name === 'string' ? body.name.trim() : existing.name;
+  const role = ['admin', 'editor', 'manager'].includes(body.role) ? body.role : existing.role;
+  const password = typeof body.password === 'string' ? body.password : '';
+
+  if (!email || !name) {
+    res.status(400).json({ error: 'Email and name are required' });
+    return;
+  }
+
+  // Check email uniqueness if changed
+  if (email !== existing.email) {
+    const emailExists = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(email, id);
+    if (emailExists) {
+      res.status(409).json({ error: 'User with this email already exists' });
+      return;
+    }
+  }
+
+  // Prevent demoting the last admin
+  if (existing.role === 'admin' && role !== 'admin') {
+    const adminCount = (db.prepare("SELECT COUNT(*) as cnt FROM users WHERE role = 'admin'").get() as { cnt: number }).cnt;
+    if (adminCount <= 1) {
+      res.status(400).json({ error: 'Cannot demote the last remaining administrator' });
+      return;
+    }
+  }
+
+  if (password && password.length < 10) {
+    res.status(400).json({ error: 'Password must be at least 10 characters if provided' });
+    return;
+  }
+
+  if (password) {
+    db.prepare('UPDATE users SET email = ?, name = ?, role = ?, password_hash = ? WHERE id = ?').run(
+      email,
+      name,
+      role,
+      hashPassword(password),
+      id
+    );
+  } else {
+    db.prepare('UPDATE users SET email = ?, name = ?, role = ? WHERE id = ?').run(
+      email,
+      name,
+      role,
+      id
+    );
+  }
+
+  writeAudit(req.user!.sub, req.user!.email, 'user_updated', 'user', id, `${email} (${role})`);
+  res.json({ id, email, name, role });
 });
 
 app.get('/api/admin/settings/content', requireAuth(['admin', 'editor']), (_req, res) => {

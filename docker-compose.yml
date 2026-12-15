@@ -19,7 +19,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    command: caddy reverse-proxy --from ${DOMAIN:-2bmediaschool.md} --to app:3000
+    command: caddy reverse-proxy --from ${DOMAIN:-2bmediaschool.com} --to app:3000
     volumes:
       - caddy_data:/data
       - caddy_config:/config
