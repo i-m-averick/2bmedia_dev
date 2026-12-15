@@ -236,7 +236,7 @@ export function InternationalPhoneField({
         placeholder={placeholder}
         aria-invalid={hasError}
         aria-describedby={hasError ? errorId : undefined}
-        className={`min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
+        className={`min-w-0 flex-1 px-3.5 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg text-[#FAFAFA] placeholder:text-[#A1A1AA] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
           hasError ? 'border-[#F87171]' : 'border-[#303036]'
         }`}
       />
@@ -253,7 +253,7 @@ export function InternationalPhoneField({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-[#131316] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-1 focus:ring-[#E43232]"
+                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-[#131316] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-1 focus:ring-[#E43232]"
               />
             </div>
           </div>

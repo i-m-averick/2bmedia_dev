@@ -50,7 +50,7 @@ export function AdminAuditTab({ token }: { token: string }) {
                     {l.created_at.slice(0, 19).replace('T', ' ')}
                   </td>
                   <td className="py-2 px-4 text-[#14161F]">{l.actor_email}</td>
-                  <td className="py-2 px-4 font-medium text-[#1D4ED8]">{l.action}</td>
+                  <td className="py-2 px-4 font-mono text-[#14161F]">{l.action}</td>
                   <td className="py-2 px-4 font-mono">{l.target_type} #{l.target_id}</td>
                   <td className="py-2 px-4 text-[#4B505E] break-all">{l.details || '—'}</td>
                 </tr>
@@ -64,7 +64,7 @@ export function AdminAuditTab({ token }: { token: string }) {
           {logs.map((l) => (
             <div key={l.id} className="p-4 space-y-1.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[#1D4ED8]">{l.action}</span>
+                <span className="font-mono text-[#14161F]">{l.action}</span>
                 <span className="font-mono tabular-nums text-[#6C7280]">
                   {l.created_at.slice(0, 19).replace('T', ' ')}
                 </span>

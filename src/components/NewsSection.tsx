@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Newspaper } from 'lucide-react';
-import { pickLocalized } from '../lib/i18n';
+import { pickLocalized, shouldShowKicker } from '../lib/i18n';
 import { useUiDictionary } from '../lib/siteContentContext';
 import type { Lang, NewsArticle } from '../types';
 import { ScrollReveal } from './ScrollReveal';
@@ -40,7 +40,7 @@ export function NewsCard({
   const href = `/${lang}/news/${article.slug}`;
 
   return (
-    <article className="group glass-card rounded-xl overflow-hidden flex flex-col justify-between hover:border-[#E43232]/40 transition-colors h-full">
+    <article className="group surface-card rounded-xl overflow-hidden flex flex-col justify-between hover:border-[#E43232]/40 transition-colors h-full">
       <div>
         <a
           href={href}
@@ -93,7 +93,7 @@ export function NewsCard({
             e.preventDefault();
             onNavigate(href);
           }}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F87171] hover:text-[#FAFAFA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232] rounded-sm"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#F87171] hover:text-[#FAFAFA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232] rounded-sm"
         >
           <span>{t.news.readMore}</span>
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -103,7 +103,7 @@ export function NewsCard({
   );
 }
 
-function NewsImage({ src, alt, title }: { src: string; alt: string; title: string }) {
+export function NewsImage({ src, alt, title }: { src: string; alt: string; title: string }) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -136,9 +136,11 @@ export function NewsSection({ lang, news, onNavigate }: NewsSectionProps) {
     <section id="news" className="scroll-mt-20 py-14 sm:py-24 bg-[#131316]/60 border-b border-[#242429]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="max-w-2xl mb-10 sm:mb-12">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
-            {t.news.kicker}
-          </p>
+          {shouldShowKicker(t.news.kicker, t.news.title) && (
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
+              {t.news.kicker}
+            </p>
+          )}
           <h2
             className="text-2xl sm:text-4xl font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
             style={{ textWrap: 'balance' }}
@@ -175,7 +177,9 @@ export function NewsSection({ lang, news, onNavigate }: NewsSectionProps) {
         )}
 
         {news.length === 0 && (
-          <p className="text-sm text-[#B0B0B5]">{t.news.empty}</p>
+          <p className="border border-dashed border-[#303036] rounded-xl p-8 text-center text-sm text-[#B0B0B5]">
+            {t.news.empty}
+          </p>
         )}
       </div>
     </section>

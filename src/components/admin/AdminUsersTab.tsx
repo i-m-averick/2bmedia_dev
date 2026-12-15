@@ -127,7 +127,7 @@ export function AdminUsersTab({
       <button
         type="button"
         onClick={() => startEdit(u)}
-        className="p-1.5 text-[#1D4ED8] border border-blue-200 rounded-md hover:bg-blue-50"
+        className="p-1.5 text-[#14161F] border border-[#D4D4CE] rounded-md hover:bg-[#F1F1EE]"
         aria-label="Редактировать пользователя"
         title="Редактировать"
       >
@@ -176,6 +176,7 @@ export function AdminUsersTab({
           <input
             type="text"
             required
+            aria-label="Имя нового пользователя"
             placeholder="Имя"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
@@ -184,12 +185,14 @@ export function AdminUsersTab({
           <input
             type="email"
             required
+            aria-label="Email нового пользователя"
             placeholder="Email"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
             className="w-full min-w-0 px-3 py-2 text-xs border border-[#D4D4CE] rounded-lg"
           />
           <select
+            aria-label="Роль нового пользователя"
             value={newRole}
             onChange={(e) => setNewRole(e.target.value as 'admin' | 'editor' | 'manager')}
             className="w-full min-w-0 px-3 py-2 text-xs border border-[#D4D4CE] rounded-lg bg-white"
@@ -202,6 +205,7 @@ export function AdminUsersTab({
             type="password"
             required
             minLength={10}
+            aria-label="Пароль нового пользователя (от 10 символов)"
             placeholder="Пароль (от 10 символов)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -209,7 +213,7 @@ export function AdminUsersTab({
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF]"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#14161F] rounded-lg hover:bg-[#2A2D38]"
           >
             <Plus className="w-4 h-4" />
             <span>Добавить</span>
@@ -346,7 +350,7 @@ export function AdminUsersTab({
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#14161F] rounded-lg hover:bg-[#2A2D38]"
                 >
                   <Check className="w-4 h-4" />
                   <span>Сохранить</span>

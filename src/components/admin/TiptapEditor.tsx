@@ -162,7 +162,7 @@ export function TiptapEditor({ value, onChange, label }: TiptapEditorProps) {
             <button
               type="button"
               onClick={applyLink}
-              className="px-2.5 py-1 text-xs font-semibold text-white bg-[#1D4ED8] rounded hover:bg-[#1E40AF]"
+              className="px-2.5 py-1 text-xs font-semibold text-white bg-[#14161F] rounded hover:bg-[#2A2D38]"
             >
               Применить
             </button>

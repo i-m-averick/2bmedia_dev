@@ -132,6 +132,7 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
               <button
                 key={item.id}
                 type="button"
+                aria-current={activeTab === item.id ? 'page' : undefined}
                 onClick={() => setActiveTab(item.id)}
                 className={`flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-lg whitespace-nowrap transition-colors ${
                   activeTab === item.id
@@ -176,6 +177,7 @@ export function AdminDashboard({ onBackToSite }: { onBackToSite: () => void }) {
                     <button
                       key={item.id}
                       type="button"
+                      aria-current={activeTab === item.id ? 'page' : undefined}
                       onClick={() => {
                         setActiveTab(item.id);
                         setIsMobileMenuOpen(false);

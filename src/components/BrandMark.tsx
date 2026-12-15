@@ -91,9 +91,11 @@ export function BrandLogo({
         <span className="text-[12px] sm:text-[13px] font-bold tracking-[0.14em] uppercase text-[#FAFAFA]">
           {title}
         </span>
-        <span className="hidden sm:block text-[10px] font-medium tracking-[0.12em] uppercase text-[#B0B0B5] mt-1">
-          {subline}
-        </span>
+        {!compact && subline && (
+          <span className="hidden sm:block text-[10px] font-medium tracking-[0.12em] uppercase text-[#B0B0B5] mt-1">
+            {subline}
+          </span>
+        )}
       </span>
     </span>
   );

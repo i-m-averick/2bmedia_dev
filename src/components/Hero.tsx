@@ -57,10 +57,10 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
       cur.ny += (tgt.ny - cur.ny) * 0.14;
 
       if (logoTiltRef.current) {
-        const rotateX = (-cur.ny * 22).toFixed(2);
-        const rotateY = (cur.nx * 22).toFixed(2);
-        const shiftX = (cur.nx * 14).toFixed(2);
-        const shiftY = (cur.ny * 14).toFixed(2);
+        const rotateX = (-cur.ny * 7).toFixed(2);
+        const rotateY = (cur.nx * 7).toFixed(2);
+        const shiftX = (cur.nx * 6).toFixed(2);
+        const shiftY = (cur.ny * 6).toFixed(2);
         logoTiltRef.current.style.transform = `perspective(620px) translate3d(${shiftX}px, ${shiftY}px, 0) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
       }
       rafId = window.requestAnimationFrame(tick);
@@ -86,12 +86,6 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
         className="absolute inset-0 w-full h-full object-cover object-center opacity-20"
       />
       <div aria-hidden="true" className="absolute inset-0 hero-gradients" />
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="hero-orb-red" />
-        <div className="hero-orb-blue" />
-        <div className="hero-orb-violet" />
-      </div>
-      <div aria-hidden="true" className="absolute inset-0 hero-dots" />
       <div aria-hidden="true" className="absolute inset-0 hero-vignette" />
 
       <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
@@ -119,10 +113,6 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
                 className="relative flex items-center justify-center will-change-transform"
                 aria-label="2B Media School"
               >
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 rounded-3xl bg-radial from-[#E43232]/25 via-transparent to-transparent blur-xl pointer-events-none"
-                />
                 <BrandSquareSvg size={96} />
               </div>
             </div>
@@ -155,7 +145,7 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
                 trackAnalyticsEvent('click_cta', { location: 'hero' });
                 onScrollToSection('form');
               }}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
             >
               <span>{ctaPrimary}</span>
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
@@ -166,7 +156,7 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
                 e.preventDefault();
                 onScrollToSection('courses');
               }}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-medium text-[#FAFAFA] glass-card hover:bg-[#252528] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-medium text-[#FAFAFA] bg-[#131316] border border-[#303036] hover:bg-[#252528] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
             >
               <span>{ctaSecondary}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

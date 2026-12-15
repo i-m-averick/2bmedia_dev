@@ -7,6 +7,24 @@ export function getHomePath(lang: Lang): string {
   return lang === DEFAULT_LANG ? '/' : `/${lang}`;
 }
 
+// Eyebrow kickers are suppressed when they merely repeat the section title
+// (e.g. "Noutăți" above "Toate noutățile") — the repeated red kicker over
+// every H2 is a template rhythm, not a design system.
+export function shouldShowKicker(kicker: string, title: string): boolean {
+  const k = kicker.trim().toLowerCase();
+  const t = title.trim().toLowerCase();
+  if (!k) return false;
+  return !(t.includes(k) || k.includes(t));
+}
+
+// Placeholder course meta ("duration/format will be confirmed at enrollment")
+// is hidden instead of rendering the same service line on every card until
+// real values are filled in the CMS.
+const PLACEHOLDER_META_RE = /(se confirm|will be confirmed|to be confirmed|будет подтвержд|подтвердит|уточн|la înscriere.*confirm|se publică|publicate înainte|will be published|будут опублик)/i;
+export function isPlaceholderMeta(value: string): boolean {
+  return PLACEHOLDER_META_RE.test(value);
+}
+
 export function pickLocalized<T extends object>(obj: T, prefix: string, lang: Lang): string {
   const rec = obj as Record<string, unknown>;
   const val = rec[`${prefix}_${lang}`];
@@ -74,12 +92,6 @@ export interface UiDictionary {
     kicker: string;
     title: string;
     subtitle: string;
-    videoBadge: string;
-    videoTitle: string;
-    videoPlaying: string;
-    studentsCount: string;
-    studentsLabel: string;
-    aiAvatarDisclaimer: string;
     formTitle: string;
     nameLabel: string;
     namePlaceholder: string;
@@ -184,8 +196,7 @@ export function createEmptyDictionary(): UiDictionary {
       viewAll: '', allTitle: '', allSubtitle: '', empty: '',
     },
     enrollment: {
-      kicker: '', title: '', subtitle: '', videoBadge: '', videoTitle: '', videoPlaying: '',
-      studentsCount: '', studentsLabel: '', aiAvatarDisclaimer: '', formTitle: '',
+      kicker: '', title: '', subtitle: '', formTitle: '',
       nameLabel: '', namePlaceholder: '', courseLabel: '', coursePlaceholder: '',
       phoneLabel: '', phonePlaceholder: '', emailLabel: '', emailPlaceholder: '',
       messageLabel: '', messagePlaceholder: '', contactTimeLabel: '', contactTimePlaceholder: '',

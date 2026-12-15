@@ -183,7 +183,7 @@ export function AdminAuth({ onAuthenticated, onBackToSite }: AdminAuthProps) {
         </div>
 
         <div className="p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4ED8] mb-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#14161F] mb-2">
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             <span>{mode === 'setup' ? 'Первичная настройка администратора' : 'Защищенная консоль'}</span>
           </div>
@@ -193,7 +193,7 @@ export function AdminAuth({ onAuthenticated, onBackToSite }: AdminAuthProps) {
               ? 'Инициализация учетной записи'
               : mode === 'reset'
                 ? 'Сброс пароля администратора'
-                : 'Вход в Mini-CRM'}
+                : 'Вход в админ-панель'}
           </h1>
           <p className="text-xs sm:text-sm text-[#4B505E] mb-6">
             {mode === 'setup'
@@ -262,7 +262,7 @@ export function AdminAuth({ onAuthenticated, onBackToSite }: AdminAuthProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg"
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#14161F] hover:bg-[#2A2D38] rounded-lg"
               >
                 {submitting ? 'Обработка…' : 'Создать учетную запись'}
               </button>
@@ -300,7 +300,7 @@ export function AdminAuth({ onAuthenticated, onBackToSite }: AdminAuthProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg"
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#14161F] hover:bg-[#2A2D38] rounded-lg"
               >
                 {submitting ? 'Вход…' : 'Войти'}
               </button>
@@ -368,7 +368,7 @@ export function AdminAuth({ onAuthenticated, onBackToSite }: AdminAuthProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg"
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#14161F] hover:bg-[#2A2D38] rounded-lg"
               >
                 {resetToken ? 'Подтвердить новый пароль' : 'Отправить письмо сброса'}
               </button>

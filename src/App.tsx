@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
-import { DEFAULT_SOCIAL_LINKS } from './components/BrandMark';
+import { BrandSquareSvg, DEFAULT_SOCIAL_LINKS } from './components/BrandMark';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { CoursesSection } from './components/CoursesSection';
 import { EnrollmentModal, EnrollmentSection } from './components/EnrollmentSection';
@@ -129,6 +129,59 @@ function escapeJsonLd(json: string): string {
     .replace(/&/g, '\\u0026')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
+}
+
+function PageDetailSkeleton() {
+  return (
+    <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-10 sm:py-16" role="status" aria-busy="true">
+      <span className="sr-only">Loading…</span>
+      <div aria-hidden="true" className="space-y-5">
+        <div className="h-3 w-40 rounded bg-[#1C1C20] animate-pulse" />
+        <div className="aspect-[16/7] w-full rounded-xl bg-[#1C1C20] animate-pulse" />
+        <div className="h-8 w-2/3 rounded bg-[#1C1C20] animate-pulse" />
+        <div className="h-4 w-full rounded bg-[#1C1C20] animate-pulse" />
+        <div className="h-4 w-5/6 rounded bg-[#1C1C20] animate-pulse" />
+        <div className="h-4 w-3/4 rounded bg-[#1C1C20] animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+function NotFoundPage({
+  t,
+  lang,
+  onNavigate,
+}: {
+  t: ReturnType<typeof buildEffectiveDictionary>;
+  lang: Lang;
+  onNavigate: (path: string) => void;
+}) {
+  const homeHref = getHomePath(lang);
+  return (
+    <main className="flex-1 py-24 text-center px-4">
+      <div className="flex justify-center mb-6">
+        <BrandSquareSvg size={56} />
+      </div>
+      <h1 className="text-3xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
+      <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => onNavigate(homeHref)}
+          className="inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
+        >
+          {t.notFound.backHome}
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate(`${homeHref}#courses`)}
+          className="inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 bg-[#252528] border border-[#303036] hover:bg-[#313135] text-[#FAFAFA] rounded-lg text-sm font-medium"
+        >
+          {t.nav.courses}
+        </button>
+      </div>
+    </main>
+  );
 }
 
 export default function App() {
@@ -614,6 +667,8 @@ export default function App() {
 
   const lang = route.lang;
   const t = buildEffectiveDictionary(lang, siteContentPayload);
+  const hasTeachers =
+    courses.some((c) => c.teacher_name?.trim()) || (t.teachers.items?.length ?? 0) > 0;
 
   const handleSelectCourseForForm = (slug: string) => {
     setSelectedCourseSlug(slug);
@@ -636,6 +691,7 @@ export default function App() {
         lang={lang}
         socials={socials}
         activeSection={activeSection}
+        hasTeachers={hasTeachers}
         onSwitchLang={switchLang}
         onNavigate={navigate}
         onScrollToSection={scrollToSection}
@@ -670,22 +726,10 @@ export default function App() {
           {(() => {
             const course = courses.find((c) => c.slug === route.slug);
             if (!dataLoaded) {
-              return <div className="py-24 text-center text-sm text-[#B0B0B5]">Loading…</div>;
+              return <PageDetailSkeleton />;
             }
             if (!course) {
-              return (
-                <main className="py-24 text-center px-4">
-                  <h1 className="text-2xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
-                  <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
-                  <button
-                    type="button"
-                    onClick={() => navigate(getHomePath(lang))}
-                    className="px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
-                  >
-                    {t.notFound.backHome}
-                  </button>
-                </main>
-              );
+              return <NotFoundPage t={t} lang={lang} onNavigate={navigate} />;
             }
             return (
               <CourseDetailPage
@@ -702,7 +746,7 @@ export default function App() {
       {route.kind === 'news_list' && (
         <div className="flex-1">
           {!dataLoaded ? (
-            <div className="py-24 text-center text-sm text-[#B0B0B5]">Loading…</div>
+            <PageDetailSkeleton />
           ) : (
             <NewsListPage lang={lang} news={news} onNavigate={navigate} />
           )}
@@ -714,22 +758,10 @@ export default function App() {
           {(() => {
             const article = news.find((n) => n.slug === route.slug);
             if (!dataLoaded) {
-              return <div className="py-24 text-center text-sm text-[#B0B0B5]">Loading…</div>;
+              return <PageDetailSkeleton />;
             }
             if (!article) {
-              return (
-                <main className="py-24 text-center px-4">
-                  <h1 className="text-2xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
-                  <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
-                  <button
-                    type="button"
-                    onClick={() => navigate(getHomePath(lang))}
-                    className="px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
-                  >
-                    {t.notFound.backHome}
-                  </button>
-                </main>
-              );
+              return <NotFoundPage t={t} lang={lang} onNavigate={navigate} />;
             }
             return <NewsDetailPage lang={lang} article={article} onNavigate={navigate} />;
           })()}
@@ -742,19 +774,7 @@ export default function App() {
         </div>
       )}
 
-      {route.kind === 'not_found' && (
-        <main className="flex-1 py-24 text-center px-4">
-          <h1 className="text-3xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
-          <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
-          <button
-            type="button"
-            onClick={() => navigate(getHomePath(lang))}
-            className="px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
-          >
-            {t.notFound.backHome}
-          </button>
-        </main>
-      )}
+      {route.kind === 'not_found' && <NotFoundPage t={t} lang={lang} onNavigate={navigate} />}
 
       {route.kind === 'home' && (
         <MobileCtaBar
@@ -783,6 +803,7 @@ export default function App() {
         onScrollToSection={scrollToSection}
         onOpenCookieSettings={() => setShowCookieBanner(true)}
         hasMobileCtaBar={route.kind === 'home'}
+        hasTeachers={hasTeachers}
       />
 
       <CookieConsentBanner

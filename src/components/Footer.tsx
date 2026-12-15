@@ -11,6 +11,7 @@ interface FooterProps {
   onScrollToSection: (sectionId: string) => void;
   onOpenCookieSettings: () => void;
   hasMobileCtaBar?: boolean;
+  hasTeachers?: boolean;
 }
 
 export function Footer({
@@ -20,6 +21,7 @@ export function Footer({
   onScrollToSection,
   onOpenCookieSettings,
   hasMobileCtaBar = true,
+  hasTeachers = true,
 }: FooterProps) {
   const t = useUiDictionary(lang);
   const contacts = useSiteContacts();
@@ -69,7 +71,7 @@ export function Footer({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#303036] bg-[#131316] text-[#B0B0B5] hover:text-[#FAFAFA] hover:border-[#E43232]/60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+                    className="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#303036] bg-[#131316] text-[#B0B0B5] hover:text-[#FAFAFA] hover:border-[#E43232]/60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
                   >
                     <SocialIcon platform={s.id} />
                   </a>
@@ -80,7 +82,7 @@ export function Footer({
 
           <div className="lg:col-span-2">
             <h3 className="text-sm font-semibold text-[#FAFAFA] mb-4">{t.footer.navTitle}</h3>
-            <ul className="space-y-2.5 text-sm text-[#B0B0B5]">
+            <ul className="space-y-0.5 text-sm text-[#B0B0B5]">
               <li>
                 <a
                   href={`${homeHref}#about`}
@@ -88,7 +90,7 @@ export function Footer({
                     e.preventDefault();
                     onScrollToSection('about');
                   }}
-                  className="hover:text-[#FAFAFA] transition-colors"
+                  className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors"
                 >
                   {t.nav.about}
                 </a>
@@ -100,23 +102,25 @@ export function Footer({
                     e.preventDefault();
                     onScrollToSection('courses');
                   }}
-                  className="hover:text-[#FAFAFA] transition-colors"
+                  className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors"
                 >
                   {t.nav.courses}
                 </a>
               </li>
-              <li>
-                <a
-                  href={`${homeHref}#teachers`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('teachers');
-                  }}
-                  className="hover:text-[#FAFAFA] transition-colors"
-                >
-                  {t.nav.teachers}
-                </a>
-              </li>
+              {hasTeachers && (
+                <li>
+                  <a
+                    href={`${homeHref}#teachers`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onScrollToSection('teachers');
+                    }}
+                    className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors"
+                  >
+                    {t.nav.teachers}
+                  </a>
+                </li>
+              )}
               <li>
                 <a
                   href={`${homeHref}#news`}
@@ -124,7 +128,7 @@ export function Footer({
                     e.preventDefault();
                     onScrollToSection('news');
                   }}
-                  className="hover:text-[#FAFAFA] transition-colors"
+                  className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors"
                 >
                   {t.nav.news}
                 </a>
@@ -136,7 +140,7 @@ export function Footer({
                     e.preventDefault();
                     onScrollToSection('faq');
                   }}
-                  className="hover:text-[#FAFAFA] transition-colors"
+                  className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors"
                 >
                   {t.nav.faq}
                 </a>
@@ -146,7 +150,7 @@ export function Footer({
 
           <div className="lg:col-span-3">
             <h3 className="text-sm font-semibold text-[#FAFAFA] mb-4">{t.footer.legalTitle}</h3>
-            <ul className="space-y-2.5 text-sm text-[#B0B0B5]">
+            <ul className="space-y-0.5 text-sm text-[#B0B0B5]">
               {legalItems.map((item) => (
                 <li key={item.slug}>
                   <a
@@ -155,7 +159,7 @@ export function Footer({
                       e.preventDefault();
                       onNavigate(`/${lang}/legal/${item.slug}`);
                     }}
-                    className="hover:text-[#FAFAFA] transition-colors"
+                    className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors"
                   >
                     {item.label}
                   </a>
@@ -165,7 +169,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={onOpenCookieSettings}
-                  className="text-left text-[#B0B0B5] hover:text-[#FAFAFA] transition-colors underline underline-offset-2"
+                  className="inline-flex min-h-[44px] items-center text-left text-[#B0B0B5] hover:text-[#FAFAFA] transition-colors underline underline-offset-2"
                 >
                   {t.footer.cookieSettings}
                 </button>
@@ -179,14 +183,14 @@ export function Footer({
               {t.footer.address?.trim() && <p>{t.footer.address}</p>}
               {!isPreviewMode && contacts.phone?.trim() && (
                 <p className="tabular-nums">
-                  <a href={`tel:${contacts.phone.replace(/[^\d+]/g, '')}`} className="hover:text-[#FAFAFA] transition-colors">
+                  <a href={`tel:${contacts.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors">
                     {contacts.phone}
                   </a>
                 </p>
               )}
               {!isPreviewMode && contacts.email?.trim() && (
                 <p>
-                  <a href={`mailto:${contacts.email}`} className="hover:text-[#FAFAFA] transition-colors break-all">
+                  <a href={`mailto:${contacts.email}`} className="inline-flex min-h-[44px] items-center hover:text-[#FAFAFA] transition-colors break-all">
                     {contacts.email}
                   </a>
                 </p>

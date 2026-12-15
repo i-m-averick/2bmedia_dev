@@ -249,7 +249,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
               onClick={() => setSection(s.id)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 section === s.id
-                  ? 'bg-[#1D4ED8] text-white'
+                  ? 'bg-[#14161F] text-white'
                   : 'bg-[#F8F8F6] text-[#4B505E] hover:bg-[#F1F1EE]'
               }`}
             >
@@ -275,7 +275,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
               </div>
 
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Бренд и навигация ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -312,7 +312,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
 
           {section === 'hero' && (
             <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-              <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+              <div className="text-xs font-bold uppercase text-[#14161F]">
                 Главный экран Hero ({langTab.toUpperCase()})
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -347,7 +347,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
           {section === 'about' && (
             <div className="space-y-4">
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Блок «О школе» ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -407,7 +407,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
           {section === 'courses_teachers' && (
             <div className="space-y-4">
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Раздел «Курсы» ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -456,7 +456,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
               </div>
 
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Раздел «Преподаватели» ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -480,7 +480,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
           {section === 'news_faq' && (
             <div className="space-y-4">
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Раздел «Новости» ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -519,7 +519,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
               </div>
 
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Раздел «FAQ» ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -540,7 +540,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
           {section === 'enrollment' && (
             <div className="space-y-4">
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Блок записи и превью ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -557,26 +557,6 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
                   (v) => updateDict('enrollment', { ...d.enrollment, subtitle: v }),
                   true
                 )}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {renderField('Бейдж превью-видео', d.enrollment.videoBadge, (v) =>
-                    updateDict('enrollment', { ...d.enrollment, videoBadge: v })
-                  )}
-                  {renderField('Заголовок превью-видео', d.enrollment.videoTitle, (v) =>
-                    updateDict('enrollment', { ...d.enrollment, videoTitle: v })
-                  )}
-                  {renderField('Статус воспроизведения', d.enrollment.videoPlaying, (v) =>
-                    updateDict('enrollment', { ...d.enrollment, videoPlaying: v })
-                  )}
-                  {renderField('Счётчик / акцент', d.enrollment.studentsCount, (v) =>
-                    updateDict('enrollment', { ...d.enrollment, studentsCount: v })
-                  )}
-                  {renderField('Подпись счётчика', d.enrollment.studentsLabel, (v) =>
-                    updateDict('enrollment', { ...d.enrollment, studentsLabel: v })
-                  )}
-                  {renderField('Дисклеймер AI-аватаров', d.enrollment.aiAvatarDisclaimer, (v) =>
-                    updateDict('enrollment', { ...d.enrollment, aiAvatarDisclaimer: v })
-                  )}
-                </div>
               </div>
 
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
@@ -597,7 +577,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
                           onChange={(e) =>
                             setFormSettings((prev) => ({ ...prev, [key]: e.target.checked }))
                           }
-                          className="w-4 h-4 accent-[#1D4ED8]"
+                          className="w-4 h-4 accent-[#14161F]"
                         />
                         {label}
                       </label>
@@ -735,7 +715,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
           {section === 'footer_cookie' && (
             <div className="space-y-4">
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   Подвал (Footer) ({langTab.toUpperCase()})
                 </div>
                 {renderField(
@@ -897,7 +877,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
               </div>
 
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-4">
-                <div className="text-xs font-bold uppercase text-[#1D4ED8]">
+                <div className="text-xs font-bold uppercase text-[#14161F]">
                   {LEGAL_SLUG_LABELS[legalSlug]} ({langTab.toUpperCase()})
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -984,7 +964,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg hover:bg-[#1E40AF] disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#14161F] rounded-lg hover:bg-[#2A2D38] disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Сохранение…' : 'Сохранить все изменения'}</span>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Film, User } from 'lucide-react';
-import { pickLocalized } from '../lib/i18n';
+import { isPlaceholderMeta, pickLocalized, shouldShowKicker } from '../lib/i18n';
 import { useUiDictionary } from '../lib/siteContentContext';
 import { trackAnalyticsEvent } from '../lib/tracking';
 import type { Course, Lang } from '../types';
@@ -13,7 +13,7 @@ interface CoursesSectionProps {
   onSelectCourseForForm: (courseSlug: string) => void;
 }
 
-function CourseThumbnail({ src, alt, title }: { src: string; alt: string; title: string }) {
+export function CourseThumbnail({ src, alt, title }: { src: string; alt: string; title: string }) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -82,12 +82,14 @@ export function CoursesSection({
   return (
     <section id="courses" className="scroll-mt-20 py-14 sm:py-24 bg-[#0A0A0A] border-b border-[#242429]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
-            {t.courses.kicker}
-          </p>
+        <div className="max-w-2xl mb-10 sm:mb-12">
+          {shouldShowKicker(t.courses.kicker, t.courses.title) && (
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
+              {t.courses.kicker}
+            </p>
+          )}
           <h2
-            className="text-2xl sm:text-4xl font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
+            className="text-2xl sm:text-[2.75rem] sm:leading-[1.05] font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
             style={{ textWrap: 'balance' }}
           >
             {t.courses.title}
@@ -104,11 +106,13 @@ export function CoursesSection({
             const format = pickLocalized(course, 'format', lang);
             const duration = pickLocalized(course, 'duration', lang);
             const teacherRole = pickLocalized(course, 'teacher_role', lang);
+            const showDuration = Boolean(duration.trim()) && !isPlaceholderMeta(duration);
+            const showFormat = Boolean(format.trim()) && !isPlaceholderMeta(format);
 
             return (
               <ScrollReveal key={course.id} delay={idx * 60}>
                 <article
-                  className="group glass-card rounded-xl overflow-hidden flex flex-col md:flex-row hover:border-[#E43232]/45 transition-colors"
+                  className="group surface-card rounded-xl overflow-hidden flex flex-col md:flex-row hover:border-[#E43232]/45 transition-colors"
                 >
                 <div className="md:w-80 md:shrink-0 h-52 sm:h-56 md:h-auto bg-[#131316] overflow-hidden border-b md:border-b-0 md:border-r border-[#242429]">
                   <CourseThumbnail src={course.image_url} alt={name} title={name} />
@@ -116,11 +120,13 @@ export function CoursesSection({
 
                 <div className="flex-1 min-w-0 p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-5">
                   <div className="min-w-0">
-                    <div className="text-xs font-medium text-[#B0B0B5] mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span>{duration}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="break-words">{format}</span>
-                    </div>
+                    {(showDuration || showFormat) && (
+                      <div className="text-xs font-medium text-[#B0B0B5] mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {showDuration && <span>{duration}</span>}
+                        {showDuration && showFormat && <span aria-hidden="true">·</span>}
+                        {showFormat && <span className="break-words">{format}</span>}
+                      </div>
+                    )}
                     <h3 className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-[#FAFAFA] mb-2.5 break-words">
                       {name}
                     </h3>
@@ -152,7 +158,7 @@ export function CoursesSection({
                         trackAnalyticsEvent('click_cta', { location: 'course_card', course: course.slug });
                         onSelectCourseForForm(course.slug);
                       }}
-                      className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
+                      className="inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
                     >
                       {t.courses.btnSignup}
                     </button>
@@ -163,7 +169,7 @@ export function CoursesSection({
                         trackAnalyticsEvent('course_details_view', { course: course.slug });
                         onNavigate(`/${lang}/courses/${course.slug}`);
                       }}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-[#FAFAFA] bg-[#252528] border border-[#303036] hover:bg-[#313135] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-[#FAFAFA] bg-[#252528] border border-[#303036] hover:bg-[#313135] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
                     >
                       <span>{t.courses.btnDetails}</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

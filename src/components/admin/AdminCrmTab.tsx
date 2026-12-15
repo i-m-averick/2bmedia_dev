@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, MessageSquare, Search, Trash2, X } from 'lucide-react';
 import { adminFetchJson, parseJsonSafe } from '../../lib/adminApi';
 import type { AdminUser, Course, Lead, LeadComment, LeadHistoryEntry, LeadStatus } from '../../types';
@@ -10,12 +10,25 @@ interface AdminCrmTabProps {
 }
 
 const STATUS_META: Record<LeadStatus, { label: string; cls: string }> = {
-  new: { label: 'Новый', cls: 'text-[#1D4ED8] bg-blue-50 border-blue-200' },
+  new: { label: 'Новый', cls: 'text-[#14161F] bg-[#F8F8F6] border-[#D4D4CE]' },
   in_progress: { label: 'В работе', cls: 'text-[#B45309] bg-amber-50 border-amber-200' },
   closed_won: { label: 'Успешно', cls: 'text-[#15803D] bg-emerald-50 border-emerald-200' },
   closed_lost: { label: 'Отказ', cls: 'text-[#4B505E] bg-slate-100 border-slate-200' },
   spam: { label: 'Спам', cls: 'text-[#B91C1C] bg-red-50 border-red-200' },
 };
+
+function formatAdminDate(iso?: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d);
+}
 
 export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -44,6 +57,47 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
   const [newComment, setNewComment] = useState('');
   const [replyParentId, setReplyParentId] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeLeadRef = useRef<HTMLButtonElement | null>(null);
+  const selectedLeadId = selectedLead?.id ?? null;
+
+  // Drawer focus management: move focus in on open, trap Tab, close on
+  // Escape, restore focus to the opener row on close. Keyed on the lead id
+  // only, so in-drawer edits (status/comments) do not steal focus.
+  useEffect(() => {
+    if (selectedLeadId === null) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeLeadRef.current?.focus();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedLead(null);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const root = drawerRef.current;
+      if (!root) return;
+      const focusable = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [selectedLeadId]);
 
   useEffect(() => {
     fetch('/api/public/courses')
@@ -249,7 +303,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
           <select
             aria-label="Фильтр по статусу"
             value={statusFilter}
@@ -257,7 +311,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md bg-white"
+            className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md bg-white"
           >
             <option value="all">Все статусы</option>
             <option value="new">Новый</option>
@@ -274,7 +328,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
               setCourseFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md bg-white"
+            className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md bg-white"
           >
             <option value="all">Все курсы</option>
             {courses.map((c) => (
@@ -291,7 +345,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
               setLangFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md bg-white"
+            className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md bg-white"
           >
             <option value="all">Все языки</option>
             <option value="ru">RU</option>
@@ -306,7 +360,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
               setAssignedFilter(e.target.value);
               setPage(1);
             }}
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md bg-white"
+            className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md bg-white"
           >
             <option value="all">Все ответственные</option>
             <option value="unassigned">Не назначен</option>
@@ -318,56 +372,66 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
           </select>
 
           <input
-            type="text"
-            value={utmSource}
-            onChange={(e) => {
-              setUtmSource(e.target.value);
-              setPage(1);
-            }}
-            placeholder="utm_source"
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md"
-          />
-          <input
-            type="text"
-            value={utmMedium}
-            onChange={(e) => {
-              setUtmMedium(e.target.value);
-              setPage(1);
-            }}
-            placeholder="utm_medium"
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md"
-          />
-          <input
-            type="text"
-            value={utmCampaign}
-            onChange={(e) => {
-              setUtmCampaign(e.target.value);
-              setPage(1);
-            }}
-            placeholder="utm_campaign"
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md"
-          />
-          <input
             type="date"
+            lang="ru"
             aria-label="Дата с"
             value={dateFrom}
             onChange={(e) => {
               setDateFrom(e.target.value);
               setPage(1);
             }}
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md tabular-nums"
+            className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md tabular-nums"
           />
           <input
             type="date"
+            lang="ru"
             aria-label="Дата по"
             value={dateTo}
             onChange={(e) => {
               setDateTo(e.target.value);
               setPage(1);
             }}
-            className="w-full min-w-0 px-2.5 py-1.5 text-xs border border-[#D4D4CE] rounded-md tabular-nums"
+            className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md tabular-nums"
           />
         </div>
+
+        <details>
+          <summary className="cursor-pointer text-xs font-medium text-[#4B505E] hover:text-[#14161F] w-fit">
+            Атрибуция (UTM)
+          </summary>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2.5">
+            <input
+              type="text"
+              value={utmSource}
+              onChange={(e) => {
+                setUtmSource(e.target.value);
+                setPage(1);
+              }}
+              placeholder="utm_source"
+              className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md"
+            />
+            <input
+              type="text"
+              value={utmMedium}
+              onChange={(e) => {
+                setUtmMedium(e.target.value);
+                setPage(1);
+              }}
+              placeholder="utm_medium"
+              className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md"
+            />
+            <input
+              type="text"
+              value={utmCampaign}
+              onChange={(e) => {
+                setUtmCampaign(e.target.value);
+                setPage(1);
+              }}
+              placeholder="utm_campaign"
+              className="w-full min-w-0 px-2.5 py-2 text-sm border border-[#D4D4CE] rounded-md"
+            />
+          </div>
+        </details>
       </div>
 
       {/* Desktop Table (md+) */}
@@ -410,18 +474,18 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                       className="hover:bg-[#F8F8F6] cursor-pointer transition-colors"
                     >
                       <td className="py-2.5 px-4 text-xs text-[#4B505E] font-mono tabular-nums whitespace-nowrap">
-                        {lead.created_at.slice(0, 16).replace('T', ' ')}
+                        {formatAdminDate(lead.created_at)}
                       </td>
                       <td className="py-2.5 px-4 font-medium text-[#14161F] whitespace-nowrap">
                         {lead.name}
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-[#14161F] font-medium max-w-[220px] truncate">
+                      <td title={courseNameForSlug(lead.course_slug)} className="py-2.5 px-4 text-xs text-[#14161F] font-medium max-w-[220px] truncate">
                         {courseNameForSlug(lead.course_slug)}
                       </td>
                       <td className="py-2.5 px-4 text-xs font-mono tabular-nums text-[#14161F] whitespace-nowrap">
                         {lead.phone}
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-[#4B505E] max-w-[200px] truncate">
+                      <td title={lead.email} className="py-2.5 px-4 text-xs text-[#4B505E] max-w-[200px] truncate">
                         {lead.email}
                       </td>
                       <td className="py-2.5 px-4 text-xs uppercase font-semibold text-[#4B505E]">
@@ -471,7 +535,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                     <div className="min-w-0">
                       <div className="font-semibold text-sm text-[#14161F] break-words">{lead.name}</div>
                       <div className="text-[11px] font-mono tabular-nums text-[#6C7280]">
-                        {lead.created_at.slice(0, 16).replace('T', ' ')} · <span className="uppercase">{lead.language}</span>
+                        {formatAdminDate(lead.created_at)} · <span className="uppercase">{lead.language}</span>
                       </div>
                     </div>
                     <span className={`inline-block px-2 py-0.5 text-[11px] font-medium rounded border shrink-0 ${st.cls}`}>
@@ -509,19 +573,26 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
             if (e.target === e.currentTarget) setSelectedLead(null);
           }}
         >
-          <div className="w-full max-w-2xl h-full bg-white border-l border-[#E2E2DC] overflow-y-auto p-4 sm:p-6 space-y-6">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Заявка #${selectedLead.id}: ${selectedLead.name}`}
+            className="w-full max-w-2xl h-full bg-white border-l border-[#E2E2DC] overflow-y-auto p-4 sm:p-6 space-y-6"
+          >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E2DC]">
               <div className="min-w-0">
                 <div className="text-xs font-mono text-[#6C7280] tabular-nums break-all">
-                  Заявка #{selectedLead.id} · {selectedLead.created_at}
+                  Заявка #{selectedLead.id} · {formatAdminDate(selectedLead.created_at)}
                 </div>
                 <h2 className="text-2xl font-bold text-[#14161F] mt-1 break-words">{selectedLead.name}</h2>
               </div>
               <button
+                ref={closeLeadRef}
                 type="button"
                 onClick={() => setSelectedLead(null)}
                 aria-label="Закрыть карточку заявки"
-                className="p-2 border border-[#E2E2DC] rounded-lg hover:bg-[#F1F1EE] shrink-0"
+                className="inline-flex w-11 h-11 items-center justify-center border border-[#E2E2DC] rounded-lg hover:bg-[#F1F1EE] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -594,13 +665,13 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                     {selectedLead.consent_privacy_bool ? 'Предоставлено' : 'Нет'} ({selectedLead.consent_privacy_version})
                   </span>
                 </div>
-                <div className="font-mono text-[11px] text-[#6C7280] break-all">TS: {selectedLead.consent_privacy_ts}</div>
+                <div className="text-[#6C7280]">TS: {formatAdminDate(selectedLead.consent_privacy_ts)}</div>
                 <div>
                   <span className="text-[#6C7280]">Маркетинг:</span>{' '}
                   <span>{selectedLead.subscribe_marketing_bool ? 'Да' : 'Нет'}</span>
                 </div>
                 {selectedLead.subscribe_marketing_ts && (
-                  <div className="font-mono text-[11px] text-[#6C7280] break-all">Mkt TS: {selectedLead.subscribe_marketing_ts}</div>
+                  <div className="text-[#6C7280]">Mkt TS: {formatAdminDate(selectedLead.subscribe_marketing_ts)}</div>
                 )}
                 <label className="flex items-center gap-2 pt-1 cursor-pointer">
                   <input
@@ -613,30 +684,10 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
               </div>
             </div>
 
-            {/* Full Technical Payload */}
-            <div className="border border-[#E2E2DC] rounded-lg p-4 space-y-3 text-xs">
-              <h3 className="text-sm font-bold text-[#14161F]">Атрибуция и телеметрия</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-[11px]">
-                <div className="break-all"><span className="text-[#6C7280]">utm_source:</span> {selectedLead.utm_source || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">utm_medium:</span> {selectedLead.utm_medium || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">utm_campaign:</span> {selectedLead.utm_campaign || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">utm_term:</span> {selectedLead.utm_term || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">utm_content:</span> {selectedLead.utm_content || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">gclid:</span> {selectedLead.gclid || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">fbclid:</span> {selectedLead.fbclid || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">session_id:</span> {selectedLead.session_id || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">ip:</span> {selectedLead.ip || '—'}</div>
-                <div className="break-all"><span className="text-[#6C7280]">updated_at:</span> {selectedLead.updated_at}</div>
-                <div className="sm:col-span-2 break-all"><span className="text-[#6C7280]">landing_page:</span> {selectedLead.landing_page || '—'}</div>
-                <div className="sm:col-span-2 break-all"><span className="text-[#6C7280]">referrer:</span> {selectedLead.referrer || '—'}</div>
-                <div className="sm:col-span-2 break-all"><span className="text-[#6C7280]">user_agent:</span> {selectedLead.user_agent || '—'}</div>
-              </div>
-            </div>
-
             {/* Threaded Comments */}
             <div className="border border-[#E2E2DC] rounded-lg p-4 space-y-4">
               <h3 className="text-sm font-bold text-[#14161F] flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-[#1D4ED8]" />
+                <MessageSquare className="w-4 h-4 text-[#14161F]" />
                 <span>Комментарии ({comments.length})</span>
               </h3>
 
@@ -647,13 +698,13 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                     <div key={root.id} className="bg-[#F8F8F6] rounded-lg p-3 text-xs space-y-2">
                       <div className="flex items-center justify-between text-[#6C7280]">
                         <span className="font-semibold text-[#14161F]">{root.author_name}</span>
-                        <span className="font-mono tabular-nums">{root.created_at.slice(0, 16).replace('T', ' ')}</span>
+                        <span className="tabular-nums">{formatAdminDate(root.created_at)}</span>
                       </div>
                       <p className="text-sm text-[#14161F] break-words">{root.body}</p>
                       <button
                         type="button"
                         onClick={() => setReplyParentId(root.id)}
-                        className="text-[11px] font-medium text-[#1D4ED8] hover:underline"
+                        className="text-[11px] font-medium text-[#14161F] hover:underline"
                       >
                         Ответить
                       </button>
@@ -662,7 +713,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                         <div key={rep.id} className="ml-4 pl-3 border-l border-[#D4D4CE] pt-1 space-y-1">
                           <div className="flex items-center justify-between text-[#6C7280]">
                             <span className="font-semibold text-[#14161F]">{rep.author_name}</span>
-                            <span className="font-mono tabular-nums">{rep.created_at.slice(0, 16).replace('T', ' ')}</span>
+                            <span className="tabular-nums">{formatAdminDate(rep.created_at)}</span>
                           </div>
                           <p className="text-xs text-[#14161F] break-words">{rep.body}</p>
                         </div>
@@ -674,7 +725,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
 
               <form onSubmit={postComment} className="space-y-2">
                 {replyParentId && (
-                  <div className="text-xs text-[#1D4ED8] flex items-center justify-between">
+                  <div className="text-xs text-[#14161F] flex items-center justify-between">
                     <span>Ответ на комментарий #{replyParentId}</span>
                     <button type="button" onClick={() => setReplyParentId(null)} className="underline">
                       Отмена
@@ -690,7 +741,7 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                 />
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-md"
+                  className="px-4 py-1.5 text-xs font-semibold text-white bg-[#14161F] hover:bg-[#2A2D38] rounded-md"
                 >
                   Сохранить заметку
                 </button>
@@ -709,12 +760,32 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                       <div className="font-mono text-[11px] text-[#6C7280] mt-0.5 break-all">{h.delta_json}</div>
                     </div>
                     <span className="font-mono text-[11px] text-[#6C7280] whitespace-nowrap tabular-nums">
-                      {h.created_at.slice(0, 16).replace('T', ' ')}
+                      {formatAdminDate(h.created_at)}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
+
+            {/* Technical payload: collapsed by default, after working sections */}
+            <details className="border border-[#E2E2DC] rounded-lg p-4 text-xs">
+              <summary className="cursor-pointer text-sm font-bold text-[#14161F]">Техническая информация</summary>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-[11px] mt-3">
+                <div className="break-all"><span className="text-[#6C7280]">utm_source:</span> {selectedLead.utm_source || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">utm_medium:</span> {selectedLead.utm_medium || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">utm_campaign:</span> {selectedLead.utm_campaign || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">utm_term:</span> {selectedLead.utm_term || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">utm_content:</span> {selectedLead.utm_content || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">gclid:</span> {selectedLead.gclid || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">fbclid:</span> {selectedLead.fbclid || '—'}</div>
+                <div className="min-w-0 truncate" title={selectedLead.session_id || undefined}><span className="text-[#6C7280]">session_id:</span> {selectedLead.session_id || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">ip:</span> {selectedLead.ip || '—'}</div>
+                <div className="break-all"><span className="text-[#6C7280]">updated_at:</span> {formatAdminDate(selectedLead.updated_at)}</div>
+                <div className="sm:col-span-2 break-all"><span className="text-[#6C7280]">landing_page:</span> {selectedLead.landing_page || '—'}</div>
+                <div className="sm:col-span-2 break-all"><span className="text-[#6C7280]">referrer:</span> {selectedLead.referrer || '—'}</div>
+                <div className="sm:col-span-2 break-all"><span className="text-[#6C7280]">user_agent:</span> {selectedLead.user_agent || '—'}</div>
+              </div>
+            </details>
 
             {/* GDPR Hard Delete */}
             {currentUser.role === 'admin' && (
