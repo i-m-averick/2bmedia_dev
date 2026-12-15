@@ -85,11 +85,25 @@ export function resolvePhoneDetails(rawValue: string, countryIso2: string, dialC
     if (!parsed || !parsed.isValid()) continue;
     const national = parsed.nationalNumber || '';
     if (!isPlausibleNationalNumber(national)) continue;
+    // formatNational() includes the domestic trunk prefix (0 for MD/RO,
+    // 8 for RU...), but the dial code is already shown in the country
+    // selector — displaying the trunk makes the field look like it
+    // auto-inserts a leading 0. Strip the trunk when it is not part of
+    // the subscriber number itself (e.g. Italian numbers starting with 0).
+    let nationalFormatted = parsed.formatNational();
+    for (const trunk of ['0', '8']) {
+      if (national.startsWith(trunk)) continue;
+      const stripped = nationalFormatted.replace(new RegExp(`^\\(?${trunk}[\\s\\-]?\\)?\\s*`), '');
+      if (stripped.replace(/[^\d]/g, '') === national) {
+        nationalFormatted = stripped;
+        break;
+      }
+    }
     return {
       e164: parsed.number,
       countryIso2: (parsed.country || upperIso).toLowerCase() as CountryIso2,
       dialCode: parsed.countryCallingCode || dialCode,
-      nationalFormatted: parsed.formatNational(),
+      nationalFormatted,
     };
   }
   return null;

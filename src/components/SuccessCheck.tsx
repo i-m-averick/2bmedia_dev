@@ -6,7 +6,8 @@ import { motion, useReducedMotion, type Transition } from 'motion/react';
  * draws in 0.5s, a tinted fill springs in at 0.28s, the check draws in
  * 0.32s from 0.42s, then the mark pops to 1.08x with a one-time ring+rays
  * burst. The only looping element is a single soft halo pulse behind the
- * mark (2.4s) — everything else plays once, so the loop reads as calm
+ * mark (2.8s, opacity 0 at both ends so the restart is invisible) —
+ * everything else plays once, so the loop reads as calm
  * confirmation instead of competing motions. Decorative: the surrounding
  * role="status" in EnrollmentSection announces the success text.
  */
@@ -45,9 +46,9 @@ export function SuccessCheck({ size = 80 }: { size?: number }) {
       {!reduce && (
         <motion.span
           aria-hidden="true"
-          animate={{ scale: [0.85, 1.35], opacity: [0.45, 0] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut' }}
-          className="absolute inset-0 rounded-full border-2 border-[#10B981]"
+          animate={{ scale: [0.85, 1.1, 1.35], opacity: [0, 0.4, 0] }}
+          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeOut', times: [0, 0.25, 1] }}
+          className="absolute inset-0 rounded-full border-2 border-[#10B981] will-change-transform"
         />
       )}
       <motion.svg
