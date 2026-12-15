@@ -1,7 +1,6 @@
 ---
 description: Независимо проверяет diff на ошибки логики, безопасности, доступности, производительности и лишнее усложнение. Не редактирует файлы.
 mode: subagent
-model: omniroute/opencode-smart
 color: "#8A5CD9"
 permissions:
   - action: edit
