@@ -13,7 +13,7 @@ interface CoursesSectionProps {
   onSelectCourseForForm: (courseSlug: string) => void;
 }
 
-function CourseThumbnail({ src, alt, title }: { src: string; alt: string; title: string }) {
+export function CourseThumbnail({ src, alt, title }: { src: string; alt: string; title: string }) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {

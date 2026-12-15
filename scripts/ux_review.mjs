@@ -40,6 +40,25 @@ function shotPath(pageKey, viewport, state) {
 }
 
 async function run() {
+  // Resolve the news-detail fixture slug from the live API: seeded news may
+  // all be drafts (neutralised content), in which case the previously
+  // hardcoded slug silently rendered the 404 page and tested nothing.
+  try {
+    const res = await fetch(`${BASE_URL}/api/public/news`);
+    const data = await res.json();
+    const slug = data.news?.[0]?.slug;
+    const idx = ROUTES.findIndex((r) => r.key === 'news_detail');
+    if (idx >= 0) {
+      if (slug) {
+        ROUTES[idx] = { ...ROUTES[idx], path: `/ro/news/${slug}` };
+      } else {
+        ROUTES.splice(idx, 1);
+      }
+    }
+  } catch {
+    // Keep the static fixture when the API is unreachable.
+  }
+
   const browser = await chromium.launch({
     executablePath: fs.existsSync(CHROMIUM_PATH) ? CHROMIUM_PATH : undefined,
     headless: true,

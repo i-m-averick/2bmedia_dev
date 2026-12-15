@@ -18,6 +18,13 @@ export function TeachersSection({ lang, courses = [] }: { lang: Lang; courses?: 
       courseName: pickLocalized(c, 'name', lang),
     }));
 
+  // No mentors assigned to any course and no dictionary entries: render
+  // nothing instead of an empty heading block (nav links are hidden by
+  // Header/Footer via the matching hasTeachers prop).
+  if (courseMentors.length === 0 && (t.teachers.items?.length ?? 0) === 0) {
+    return null;
+  }
+
   return (
     <section id="teachers" className="scroll-mt-20 py-14 sm:py-24 bg-[#0A0A0A] border-b border-[#242429]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">

@@ -193,7 +193,7 @@ export function AdminAuth({ onAuthenticated, onBackToSite }: AdminAuthProps) {
               ? 'Инициализация учетной записи'
               : mode === 'reset'
                 ? 'Сброс пароля администратора'
-                : 'Вход в Mini-CRM'}
+                : 'Вход в админ-панель'}
           </h1>
           <p className="text-xs sm:text-sm text-[#4B505E] mb-6">
             {mode === 'setup'

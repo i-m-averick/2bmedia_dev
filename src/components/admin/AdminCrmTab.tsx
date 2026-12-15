@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, MessageSquare, Search, Trash2, X } from 'lucide-react';
 import { adminFetchJson, parseJsonSafe } from '../../lib/adminApi';
 import type { AdminUser, Course, Lead, LeadComment, LeadHistoryEntry, LeadStatus } from '../../types';
@@ -44,6 +44,47 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
   const [newComment, setNewComment] = useState('');
   const [replyParentId, setReplyParentId] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeLeadRef = useRef<HTMLButtonElement | null>(null);
+  const selectedLeadId = selectedLead?.id ?? null;
+
+  // Drawer focus management: move focus in on open, trap Tab, close on
+  // Escape, restore focus to the opener row on close. Keyed on the lead id
+  // only, so in-drawer edits (status/comments) do not steal focus.
+  useEffect(() => {
+    if (selectedLeadId === null) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeLeadRef.current?.focus();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedLead(null);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const root = drawerRef.current;
+      if (!root) return;
+      const focusable = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [selectedLeadId]);
 
   useEffect(() => {
     fetch('/api/public/courses')
@@ -509,7 +550,13 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
             if (e.target === e.currentTarget) setSelectedLead(null);
           }}
         >
-          <div className="w-full max-w-2xl h-full bg-white border-l border-[#E2E2DC] overflow-y-auto p-4 sm:p-6 space-y-6">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Заявка #${selectedLead.id}: ${selectedLead.name}`}
+            className="w-full max-w-2xl h-full bg-white border-l border-[#E2E2DC] overflow-y-auto p-4 sm:p-6 space-y-6"
+          >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E2E2DC]">
               <div className="min-w-0">
                 <div className="text-xs font-mono text-[#6C7280] tabular-nums break-all">
@@ -518,10 +565,11 @@ export function AdminCrmTab({ token, currentUser, users }: AdminCrmTabProps) {
                 <h2 className="text-2xl font-bold text-[#14161F] mt-1 break-words">{selectedLead.name}</h2>
               </div>
               <button
+                ref={closeLeadRef}
                 type="button"
                 onClick={() => setSelectedLead(null)}
                 aria-label="Закрыть карточку заявки"
-                className="p-2 border border-[#E2E2DC] rounded-lg hover:bg-[#F1F1EE] shrink-0"
+                className="inline-flex w-11 h-11 items-center justify-center border border-[#E2E2DC] rounded-lg hover:bg-[#F1F1EE] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

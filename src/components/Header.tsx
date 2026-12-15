@@ -10,6 +10,7 @@ interface HeaderProps {
   lang: Lang;
   socials: SocialLinkItem[];
   activeSection?: string;
+  hasTeachers?: boolean;
   onSwitchLang: (nextLang: Lang) => void;
   onNavigate: (path: string) => void;
   onScrollToSection: (sectionId: string) => void;
@@ -25,6 +26,7 @@ export function Header({
   lang,
   socials,
   activeSection = '',
+  hasTeachers = true,
   onSwitchLang,
   onNavigate,
   onScrollToSection,
@@ -103,11 +105,12 @@ export function Header({
     };
   }, [menuOpen]);
 
-  // Sequential navigation strictly matching page vertical order
+  // Sequential navigation strictly matching page vertical order;
+  // the teachers anchor is omitted while the section renders nothing.
   const navItems: Array<{ id: string; label: string }> = [
     { id: 'about', label: t.nav.about },
     { id: 'courses', label: t.nav.courses },
-    { id: 'teachers', label: t.nav.teachers },
+    ...(hasTeachers ? [{ id: 'teachers', label: t.nav.teachers }] : []),
     { id: 'news', label: t.nav.news },
     { id: 'faq', label: t.nav.faq },
     { id: 'contacts', label: t.nav.contacts },
@@ -150,7 +153,7 @@ export function Header({
                   key={item.id}
                   href={`${homeHref}#${item.id}`}
                   onClick={(e) => handleNavClick(e, item.id)}
-                  className={`relative text-sm font-medium transition-colors whitespace-nowrap shrink-0 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E43232] rounded-sm ${
+                  className={`relative inline-flex min-h-[44px] items-center text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E43232] rounded-sm ${
                     isActive ? 'text-[#FAFAFA]' : 'text-[#B0B0B5] hover:text-[#FAFAFA]'
                   }`}
                 >
@@ -168,7 +171,7 @@ export function Header({
 
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {visibleSocials.length > 0 && (
-              <div className="hidden md:flex items-center gap-0.5" aria-label="Social media">
+              <div className="hidden xl:flex items-center gap-0.5" aria-label="Social media">
                 {visibleSocials.map((s) => (
                   <a
                     key={s.id}
@@ -176,7 +179,7 @@ export function Header({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="p-2 text-[#B0B0B5] hover:text-[#FAFAFA] hover:bg-[#252528]/70 rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+                    className="inline-flex w-11 h-11 items-center justify-center text-[#B0B0B5] hover:text-[#FAFAFA] hover:bg-[#252528]/70 rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
                   >
                     <SocialIcon platform={s.id} />
                   </a>
@@ -192,7 +195,7 @@ export function Header({
                 aria-expanded={langMenuOpen}
                 aria-label="Language switcher"
                 onClick={() => setLangMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold uppercase text-[#FAFAFA] bg-[#131316] hover:bg-[#252528] border border-[#303036] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 px-2.5 py-2 text-xs font-bold uppercase text-[#FAFAFA] bg-[#131316] hover:bg-[#252528] border border-[#303036] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
               >
                 <Globe className="w-3.5 h-3.5 text-[#F87171]" aria-hidden="true" />
                 <span>{lang}</span>
@@ -239,7 +242,7 @@ export function Header({
             <a
               href={`${homeHref}#form`}
               onClick={handleCtaClick}
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
+              className="hidden sm:inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-sm font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
             >
               {t.nav.cta}
             </a>
@@ -251,7 +254,7 @@ export function Header({
               aria-label={t.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#303036] bg-[#131316] text-[#FAFAFA] hover:bg-[#252528] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#303036] bg-[#131316] text-[#FAFAFA] hover:bg-[#252528] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>

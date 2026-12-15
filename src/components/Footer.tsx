@@ -11,6 +11,7 @@ interface FooterProps {
   onScrollToSection: (sectionId: string) => void;
   onOpenCookieSettings: () => void;
   hasMobileCtaBar?: boolean;
+  hasTeachers?: boolean;
 }
 
 export function Footer({
@@ -20,6 +21,7 @@ export function Footer({
   onScrollToSection,
   onOpenCookieSettings,
   hasMobileCtaBar = true,
+  hasTeachers = true,
 }: FooterProps) {
   const t = useUiDictionary(lang);
   const contacts = useSiteContacts();
@@ -69,7 +71,7 @@ export function Footer({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#303036] bg-[#131316] text-[#B0B0B5] hover:text-[#FAFAFA] hover:border-[#E43232]/60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+                    className="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#303036] bg-[#131316] text-[#B0B0B5] hover:text-[#FAFAFA] hover:border-[#E43232]/60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
                   >
                     <SocialIcon platform={s.id} />
                   </a>
@@ -105,18 +107,20 @@ export function Footer({
                   {t.nav.courses}
                 </a>
               </li>
-              <li>
-                <a
-                  href={`${homeHref}#teachers`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onScrollToSection('teachers');
-                  }}
-                  className="hover:text-[#FAFAFA] transition-colors"
-                >
-                  {t.nav.teachers}
-                </a>
-              </li>
+              {hasTeachers && (
+                <li>
+                  <a
+                    href={`${homeHref}#teachers`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onScrollToSection('teachers');
+                    }}
+                    className="hover:text-[#FAFAFA] transition-colors"
+                  >
+                    {t.nav.teachers}
+                  </a>
+                </li>
+              )}
               <li>
                 <a
                   href={`${homeHref}#news`}

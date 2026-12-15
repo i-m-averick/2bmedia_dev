@@ -131,6 +131,22 @@ function escapeJsonLd(json: string): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
+function PageDetailSkeleton() {
+  return (
+    <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-10 sm:py-16" role="status" aria-busy="true">
+      <span className="sr-only">Loading…</span>
+      <div aria-hidden="true" className="space-y-5">
+        <div className="h-3 w-40 rounded bg-[#1C1C20] animate-pulse" />
+        <div className="aspect-[16/7] w-full rounded-xl bg-[#1C1C20] animate-pulse" />
+        <div className="h-8 w-2/3 rounded bg-[#1C1C20] animate-pulse" />
+        <div className="h-4 w-full rounded bg-[#1C1C20] animate-pulse" />
+        <div className="h-4 w-5/6 rounded bg-[#1C1C20] animate-pulse" />
+        <div className="h-4 w-3/4 rounded bg-[#1C1C20] animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() => window.location.pathname);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -614,6 +630,8 @@ export default function App() {
 
   const lang = route.lang;
   const t = buildEffectiveDictionary(lang, siteContentPayload);
+  const hasTeachers =
+    courses.some((c) => c.teacher_name?.trim()) || (t.teachers.items?.length ?? 0) > 0;
 
   const handleSelectCourseForForm = (slug: string) => {
     setSelectedCourseSlug(slug);
@@ -636,6 +654,7 @@ export default function App() {
         lang={lang}
         socials={socials}
         activeSection={activeSection}
+        hasTeachers={hasTeachers}
         onSwitchLang={switchLang}
         onNavigate={navigate}
         onScrollToSection={scrollToSection}
@@ -670,7 +689,7 @@ export default function App() {
           {(() => {
             const course = courses.find((c) => c.slug === route.slug);
             if (!dataLoaded) {
-              return <div className="py-24 text-center text-sm text-[#B0B0B5]">Loading…</div>;
+              return <PageDetailSkeleton />;
             }
             if (!course) {
               return (
@@ -702,7 +721,7 @@ export default function App() {
       {route.kind === 'news_list' && (
         <div className="flex-1">
           {!dataLoaded ? (
-            <div className="py-24 text-center text-sm text-[#B0B0B5]">Loading…</div>
+            <PageDetailSkeleton />
           ) : (
             <NewsListPage lang={lang} news={news} onNavigate={navigate} />
           )}
@@ -714,7 +733,7 @@ export default function App() {
           {(() => {
             const article = news.find((n) => n.slug === route.slug);
             if (!dataLoaded) {
-              return <div className="py-24 text-center text-sm text-[#B0B0B5]">Loading…</div>;
+              return <PageDetailSkeleton />;
             }
             if (!article) {
               return (
@@ -783,6 +802,7 @@ export default function App() {
         onScrollToSection={scrollToSection}
         onOpenCookieSettings={() => setShowCookieBanner(true)}
         hasMobileCtaBar={route.kind === 'home'}
+        hasTeachers={hasTeachers}
       />
 
       <CookieConsentBanner

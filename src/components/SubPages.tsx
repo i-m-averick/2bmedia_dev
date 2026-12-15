@@ -5,8 +5,8 @@ import { getHomePath, pickLocalized } from '../lib/i18n';
 import { useEffectiveLegalDoc, useUiDictionary } from '../lib/siteContentContext';
 import { trackAnalyticsEvent } from '../lib/tracking';
 import type { Course, Lang, LegalDocSlug, NewsArticle } from '../types';
-import { InstructorAvatar } from './CoursesSection';
-import { NewsCard } from './NewsSection';
+import { CourseThumbnail, InstructorAvatar } from './CoursesSection';
+import { formatNewsDate, NewsCard, NewsImage } from './NewsSection';
 import { ScrollReveal } from './ScrollReveal';
 
 interface BreadcrumbItem {
@@ -74,6 +74,13 @@ export function CourseDetailPage({
   const format = pickLocalized(course, 'format', lang);
   const duration = pickLocalized(course, 'duration', lang);
   const teacherRole = pickLocalized(course, 'teacher_role', lang);
+  const hasFull = fullHtml.replace(/<[^>]*>/g, '').trim().length > 0;
+  const hasProgram = programHtml.replace(/<[^>]*>/g, '').trim().length > 0;
+  const metaItems = [
+    { Icon: Clock, label: t.courses.durationLabel, value: duration },
+    { Icon: Monitor, label: t.courses.formatLabel, value: format },
+    { Icon: Users, label: t.courses.audienceLabel, value: audience },
+  ].filter((item) => item.value?.trim());
 
   return (
     <main className="py-10 sm:py-16 bg-[#0A0A0A] text-[#FAFAFA] min-h-[70vh]">
@@ -101,13 +108,7 @@ export function CourseDetailPage({
 
         <div className="glass-card rounded-xl overflow-hidden">
           <div className="aspect-[16/7] bg-[#131316] overflow-hidden border-b border-[#242429]">
-            <img
-              src={course.image_url}
-              alt={name}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center"
-            />
+            <CourseThumbnail src={course.image_url} alt={name} title={name} />
           </div>
 
           <div className="p-5 sm:p-10">
@@ -137,36 +138,28 @@ export function CourseDetailPage({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-5 border-t border-b border-[#242429] mb-8">
-              <div className="flex items-start gap-3">
-                <Clock className="w-5 h-5 text-[#F87171] mt-0.5 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-semibold text-[#B0B0B5]">{t.courses.durationLabel}</div>
-                  <div className="text-sm font-medium text-[#FAFAFA]">{duration}</div>
-                </div>
+            {metaItems.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-5 border-t border-b border-[#242429] mb-8">
+                {metaItems.map(({ Icon, label, value }) => (
+                  <div key={label} className="flex items-start gap-3">
+                    <Icon className="w-5 h-5 text-[#F87171] mt-0.5 shrink-0" aria-hidden="true" />
+                    <div>
+                      <div className="text-xs font-semibold text-[#B0B0B5]">{label}</div>
+                      <div className="text-sm font-medium text-[#FAFAFA]">{value}</div>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="flex items-start gap-3">
-                <Monitor className="w-5 h-5 text-[#F87171] mt-0.5 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-semibold text-[#B0B0B5]">{t.courses.formatLabel}</div>
-                  <div className="text-sm font-medium text-[#FAFAFA]">{format}</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Users className="w-5 h-5 text-[#F87171] mt-0.5 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-semibold text-[#B0B0B5]">{t.courses.audienceLabel}</div>
-                  <div className="text-sm font-medium text-[#FAFAFA]">{audience}</div>
-                </div>
-              </div>
-            </div>
+            )}
 
-            <div className="tiptap-prose mb-8" dangerouslySetInnerHTML={{ __html: fullHtml }} />
+            {hasFull && <div className="tiptap-prose mb-8" dangerouslySetInnerHTML={{ __html: fullHtml }} />}
 
-            <div className="pt-6 border-t border-[#242429] mb-8">
-              <h2 className="text-xl font-bold text-[#FAFAFA] mb-4">{t.courses.programTitle}</h2>
-              <div className="tiptap-prose" dangerouslySetInnerHTML={{ __html: programHtml }} />
-            </div>
+            {hasProgram && (
+              <div className="pt-6 border-t border-[#242429] mb-8">
+                <h2 className="text-xl font-bold text-[#FAFAFA] mb-4">{t.courses.programTitle}</h2>
+                <div className="tiptap-prose" dangerouslySetInnerHTML={{ __html: programHtml }} />
+              </div>
+            )}
 
             <div className="pt-6 border-t border-[#242429] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <p className="text-sm text-[#B0B0B5]">{t.courses.noPricesNote}</p>
@@ -298,18 +291,12 @@ export function NewsDetailPage({
 
         <div className="glass-card rounded-xl overflow-hidden">
           <div className="aspect-[16/8] bg-[#131316] border-b border-[#242429]">
-            <img
-              src={article.cover_url}
-              alt={title}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
+            <NewsImage src={article.cover_url} alt={title} title={title} />
           </div>
           <div className="p-6 sm:p-10">
             <div className="flex items-center gap-2 text-xs text-[#B0B0B5] mb-3 tabular-nums">
               <Calendar className="w-3.5 h-3.5 text-[#F87171]" aria-hidden="true" />
-              <time dateTime={article.published_at}>{article.published_at.slice(0, 10)}</time>
+              <time dateTime={article.published_at}>{formatNewsDate(article.published_at, lang)}</time>
             </div>
             <h1
               className="text-3xl sm:text-4xl font-bold tracking-tight text-[#FAFAFA] mb-4"

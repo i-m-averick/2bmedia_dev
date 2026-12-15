@@ -14,8 +14,20 @@
     --border-hairline: #242429;
     --input-border: #303036;
     --accent-surface: #313135;
-    --glass-bg: rgba(20, 20, 25, 0.65);
-    --glass-border: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Guaranteed keyboard focus indicator for every interactive element.
+     Components may override color/offset with focus-visible utilities;
+     form fields keep their own ring styles instead of an outline. */
+  :focus-visible {
+    outline: 2px solid var(--brand-red);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
   }
 
   html {
@@ -79,87 +91,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Dark-first glass card & hero ambient lighting matching Brand Guidelines */
+/* Surface card (solid, no backdrop blur: cards sit on the solid canvas,
+   so a blur filter only costs compositor time without changing pixels) */
 .glass-card {
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
 }
 
 .hero-bg {
   background-color: #0A0A0A;
 }
 
+/* Single brand-red wash behind the hero emblem. The previous blue/violet
+   drifting orbs and dot grid were generic template decoration unrelated
+   to the brand palette and were removed in the UI/UX audit. */
 .hero-gradients {
   background-image:
-    radial-gradient(ellipse 68% 58% at 15% 28%, rgba(228, 50, 50, 0.2), transparent 72%),
-    radial-gradient(ellipse 60% 65% at 86% 22%, rgba(59, 130, 246, 0.18), transparent 72%),
-    radial-gradient(ellipse 75% 55% at 50% 98%, rgba(139, 92, 246, 0.16), transparent 72%);
-}
-
-@keyframes hero-drift-red {
-  0% { transform: translate3d(0%, 0%, 0) scale(0.95); opacity: 0.72; }
-  50% { transform: translate3d(14%, 10%, 0) scale(1.14); opacity: 1; }
-  100% { transform: translate3d(6%, 22%, 0) scale(1.02); opacity: 0.82; }
-}
-
-@keyframes hero-drift-blue {
-  0% { transform: translate3d(0%, 0%, 0) scale(1.05); opacity: 0.75; }
-  50% { transform: translate3d(-15%, 12%, 0) scale(0.92); opacity: 0.98; }
-  100% { transform: translate3d(-6%, 24%, 0) scale(1.15); opacity: 0.8; }
-}
-
-@keyframes hero-drift-violet {
-  0% { transform: translate3d(-6%, 0%, 0) scale(0.94); opacity: 0.68; }
-  50% { transform: translate3d(6%, -10%, 0) scale(1.12); opacity: 0.95; }
-  100% { transform: translate3d(0%, -4%, 0) scale(1); opacity: 0.76; }
-}
-
-.hero-orb-red {
-  position: absolute;
-  top: -12%;
-  left: -8%;
-  width: 62%;
-  height: 68%;
-  border-radius: 9999px;
-  background: radial-gradient(circle at center, rgba(228, 50, 50, 0.44) 0%, rgba(228, 50, 50, 0.16) 45%, transparent 72%);
-  filter: blur(40px);
-  will-change: transform, opacity;
-  animation: hero-drift-red 9s ease-in-out infinite alternate;
-}
-
-.hero-orb-blue {
-  position: absolute;
-  top: -10%;
-  right: -8%;
-  width: 60%;
-  height: 68%;
-  border-radius: 9999px;
-  background: radial-gradient(circle at center, rgba(59, 130, 246, 0.4) 0%, rgba(59, 130, 246, 0.14) 45%, transparent 72%);
-  filter: blur(42px);
-  will-change: transform, opacity;
-  animation: hero-drift-blue 11s ease-in-out infinite alternate;
-}
-
-.hero-orb-violet {
-  position: absolute;
-  bottom: -18%;
-  left: 20%;
-  width: 60%;
-  height: 55%;
-  border-radius: 9999px;
-  background: radial-gradient(circle at center, rgba(139, 92, 246, 0.28) 0%, rgba(228, 50, 50, 0.1) 48%, transparent 74%);
-  filter: blur(44px);
-  will-change: transform, opacity;
-  animation: hero-drift-violet 13s ease-in-out infinite alternate;
-}
-
-.hero-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
-  background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 25%, transparent 88%);
-  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 25%, transparent 88%);
+    radial-gradient(ellipse 55% 48% at 50% 30%, rgba(228, 50, 50, 0.14), transparent 72%);
 }
 
 .hero-vignette {

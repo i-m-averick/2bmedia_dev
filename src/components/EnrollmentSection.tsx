@@ -143,7 +143,7 @@ export function EnrollmentForm({
     const timer = window.setInterval(() => {
       if (w.turnstile && turnstileRef.current && !turnstileWidgetIdRef.current) {
         if (turnstileRef.current.hasChildNodes()) {
-          turnstileRef.current.innerHTML = '';
+          turnstileRef.current.replaceChildren();
         }
         const widgetId = w.turnstile.render(turnstileRef.current, {
           sitekey: turnstileSiteKey,
@@ -411,7 +411,7 @@ export function EnrollmentForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate aria-label={t.enrollment.formTitle} aria-busy={submitting}>
-      <h3 className="text-xl font-bold text-[#FAFAFA] mb-6">
+      <h3 id={`${idPrefix}-form-title`} className="text-xl font-bold text-[#FAFAFA] mb-6">
         {t.enrollment.formTitle}
       </h3>
 
@@ -476,7 +476,7 @@ export function EnrollmentForm({
             placeholder={t.enrollment.namePlaceholder}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${idPrefix}-name-error` : undefined}
-            className={`w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
+            className={`w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg text-[#FAFAFA] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
               errors.name ? 'border-[#F87171]' : 'border-[#303036]'
             }`}
           />
@@ -584,7 +584,7 @@ export function EnrollmentForm({
             placeholder={t.enrollment.emailPlaceholder}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? `${idPrefix}-email-error` : undefined}
-            className={`w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
+            className={`w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg text-[#FAFAFA] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
               errors.email ? 'border-[#F87171]' : 'border-[#303036]'
             }`}
           />
@@ -611,7 +611,7 @@ export function EnrollmentForm({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={t.enrollment.messagePlaceholder}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#E43232] resize-y"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#A1A1AA] focus:outline-none focus:ring-2 focus:ring-[#E43232] resize-y"
             />
           </div>
         )}
@@ -667,7 +667,7 @@ export function EnrollmentForm({
               }}
               aria-invalid={Boolean(errors.consent_privacy)}
               aria-describedby={errors.consent_privacy ? `${idPrefix}-consent-error` : undefined}
-              className="mt-0.5 w-4 h-4 rounded border-[#303036] accent-[#E43232] shrink-0"
+              className="mt-0.5 w-5 h-5 rounded border-[#303036] accent-[#E43232] shrink-0"
             />
             <span className="text-xs sm:text-sm text-[#B0B0B5] leading-snug">
               {t.enrollment.consentPrefix}{' '}
@@ -712,7 +712,7 @@ export function EnrollmentForm({
                 type="checkbox"
                 checked={subscribeMarketing}
                 onChange={(e) => setSubscribeMarketing(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-[#303036] accent-[#E43232] shrink-0"
+                className="mt-0.5 w-5 h-5 rounded border-[#303036] accent-[#E43232] shrink-0"
               />
               <span className="text-xs sm:text-sm text-[#B0B0B5] leading-snug">
                 {t.enrollment.marketingLabel}
@@ -771,20 +771,42 @@ export function EnrollmentModal({
   onNavigate,
 }: EnrollmentModalProps) {
   const t = useUiDictionary(lang);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    const handleEsc = (e: KeyboardEvent) => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const focusable = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
-    document.addEventListener('keydown', handleEsc);
+    document.addEventListener('keydown', handleKeyDown);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
+      previouslyFocused?.focus?.();
     };
   }, [isOpen, onClose]);
 
@@ -800,16 +822,17 @@ export function EnrollmentModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={t.enrollment.formTitle}
+        aria-labelledby="modal-lead-form-title"
         className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto bg-[#131316] border border-[#242429] rounded-xl p-5 sm:p-8 shadow-2xl my-auto"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={t.nav.closeMenu}
-          className="absolute right-4 top-4 w-9 h-9 rounded-lg border border-[#303036] bg-[#252528] text-[#B0B0B5] hover:text-[#FAFAFA] hover:bg-[#313135] inline-flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+          className="absolute right-4 top-4 w-11 h-11 rounded-lg border border-[#303036] bg-[#252528] text-[#B0B0B5] hover:text-[#FAFAFA] hover:bg-[#313135] inline-flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -880,15 +903,11 @@ export function EnrollmentSection({
                 </div>
               </div>
 
-              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <div className="text-xl font-bold text-[#FAFAFA] tabular-nums">
-                    {t.enrollment.studentsCount}
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#B0B0B5] mt-0.5">
-                    {t.enrollment.studentsLabel}
-                  </p>
-                </div>
+              <div className="pt-1">
+                <p className="text-sm font-semibold text-[#FAFAFA]">
+                  {t.enrollment.studentsCount}
+                  <span className="font-normal text-[#B0B0B5]"> — {t.enrollment.studentsLabel}</span>
+                </p>
               </div>
               <p className="text-xs text-[#9CA3AF]">
                 {t.enrollment.aiAvatarDisclaimer}

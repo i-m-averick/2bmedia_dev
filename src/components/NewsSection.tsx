@@ -103,7 +103,7 @@ export function NewsCard({
   );
 }
 
-function NewsImage({ src, alt, title }: { src: string; alt: string; title: string }) {
+export function NewsImage({ src, alt, title }: { src: string; alt: string; title: string }) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
