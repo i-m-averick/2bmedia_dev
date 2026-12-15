@@ -146,6 +146,11 @@ export default function App() {
       email: '',
       brandSubline: '',
     },
+    formSettings: {
+      showMessage: false,
+      showContactTime: false,
+      showMarketing: false,
+    },
   });
   const [seoSettings, setSeoSettings] = useState<Partial<SeoSettings>>({});
   const [activeSection, setActiveSection] = useState<string>('');
@@ -204,6 +209,11 @@ export default function App() {
               phone: parsed.contacts?.phone || '',
               email: parsed.contacts?.email || '',
               brandSubline: parsed.contacts?.brandSubline || '',
+            },
+            formSettings: {
+              showMessage: parsed.formSettings?.showMessage === true,
+              showContactTime: parsed.formSettings?.showContactTime === true,
+              showMarketing: parsed.formSettings?.showMarketing === true,
             },
           });
         }

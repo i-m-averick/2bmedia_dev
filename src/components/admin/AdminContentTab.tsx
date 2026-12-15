@@ -4,7 +4,7 @@ import { adminFetchJson } from '../../lib/adminApi';
 import { type UiDictionary } from '../../lib/i18n';
 import { ALL_LEGAL_SLUGS, type LegalDocumentContent } from '../../lib/legalDocs';
 import { buildEffectiveDictionary, buildEffectiveLegalDoc } from '../../lib/siteContentContext';
-import type { AdminUser, Lang, LegalDocSlug, SiteContacts, SiteContentPayload } from '../../types';
+import type { AdminUser, FormSettings, Lang, LegalDocSlug, SiteContacts, SiteContentPayload } from '../../types';
 
 type ContentSection =
   | 'header_contacts'
@@ -76,6 +76,11 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
     email: '',
     brandSubline: '',
   });
+  const [formSettings, setFormSettings] = useState<FormSettings>({
+    showMessage: false,
+    showContactTime: false,
+    showMarketing: false,
+  });
   const [dicts, setDicts] = useState<Record<Lang, UiDictionary>>(() => createInitialDictionaries());
   const [legalDocs, setLegalDocs] = useState<Record<Lang, Record<LegalDocSlug, LegalDocumentContent>>>(() =>
     createInitialLegal()
@@ -92,6 +97,11 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
       phone: payload.contacts?.phone || '',
       email: payload.contacts?.email || '',
       brandSubline: payload.contacts?.brandSubline || '',
+    });
+    setFormSettings({
+      showMessage: payload.formSettings?.showMessage === true,
+      showContactTime: payload.formSettings?.showContactTime === true,
+      showMarketing: payload.formSettings?.showMarketing === true,
     });
     setDicts(createInitialDictionaries(payload));
     setLegalDocs(createInitialLegal(payload));
@@ -128,6 +138,7 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contacts,
+          formSettings,
           dictionary: dicts,
           legal: legalDocs,
         }),
@@ -570,6 +581,32 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
 
               <div className="p-4 bg-[#F8F8F6] border border-[#E2E2DC] rounded-lg space-y-3">
                 <div className="text-xs font-bold uppercase text-[#14161F]">Поля и кнопки формы</div>
+                <div className="space-y-2">
+                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-6">
+                    {(
+                      [
+                        ['showMessage', 'Поле «Сообщение»'],
+                        ['showContactTime', 'Поле «Время связи»'],
+                        ['showMarketing', 'Чекбокс маркетинга'],
+                      ] as Array<[keyof FormSettings, string]>
+                    ).map(([key, label]) => (
+                      <label key={key} className="inline-flex items-center gap-2 text-sm text-[#14161F] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={formSettings[key]}
+                          onChange={(e) =>
+                            setFormSettings((prev) => ({ ...prev, [key]: e.target.checked }))
+                          }
+                          className="w-4 h-4 accent-[#1D4ED8]"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#6C7280]">
+                    Выключенные необязательные поля не показываются на сайте. По умолчанию все выключены — короткая форма даёт максимум лидов.
+                  </p>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {renderField('Заголовок формы', d.enrollment.formTitle, (v) =>
                     updateDict('enrollment', { ...d.enrollment, formTitle: v })
@@ -598,13 +635,13 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
                   {renderField('Placeholder «Email»', d.enrollment.emailPlaceholder, (v) =>
                     updateDict('enrollment', { ...d.enrollment, emailPlaceholder: v })
                   )}
-                  {renderField('Метка «Сообщение»', d.enrollment.messageLabel, (v) =>
+                  {renderField('Метка «Сообщение» (если поле включено)', d.enrollment.messageLabel, (v) =>
                     updateDict('enrollment', { ...d.enrollment, messageLabel: v })
                   )}
                   {renderField('Placeholder «Сообщение»', d.enrollment.messagePlaceholder, (v) =>
                     updateDict('enrollment', { ...d.enrollment, messagePlaceholder: v })
                   )}
-                  {renderField('Метка «Время связи»', d.enrollment.contactTimeLabel, (v) =>
+                  {renderField('Метка «Время связи» (если поле включено)', d.enrollment.contactTimeLabel, (v) =>
                     updateDict('enrollment', { ...d.enrollment, contactTimeLabel: v })
                   )}
                   {renderField('Placeholder «Время связи»', d.enrollment.contactTimePlaceholder, (v) =>
@@ -636,11 +673,8 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
                   {renderField('Текст ссылки политики', d.enrollment.consentLinkText, (v) =>
                     updateDict('enrollment', { ...d.enrollment, consentLinkText: v })
                   )}
-                  {renderField('Подпись чекбокса маркетинга', d.enrollment.marketingLabel, (v) =>
+                  {renderField('Подпись чекбокса маркетинга (если поле включено)', d.enrollment.marketingLabel, (v) =>
                     updateDict('enrollment', { ...d.enrollment, marketingLabel: v })
-                  )}
-                  {renderField('Кнопка необязательных деталей формы', d.enrollment.detailsToggle, (v) =>
-                    updateDict('enrollment', { ...d.enrollment, detailsToggle: v })
                   )}
                   {renderField('Подпись доверия под кнопкой', d.enrollment.trustNote, (v) =>
                     updateDict('enrollment', { ...d.enrollment, trustNote: v })

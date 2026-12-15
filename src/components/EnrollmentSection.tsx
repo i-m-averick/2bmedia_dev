@@ -3,7 +3,7 @@ import { ChevronDown, Loader2, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { CountryIso2 } from 'react-international-phone';
 import { pickLocalized } from '../lib/i18n';
-import { useUiDictionary } from '../lib/siteContentContext';
+import { useFormSettings, useUiDictionary } from '../lib/siteContentContext';
 import { captureInitialAttribution, trackAnalyticsEvent, trackLeadConversion } from '../lib/tracking';
 import type { Course, Lang } from '../types';
 import { InternationalPhoneField, resolveValidPhone } from './InternationalPhoneField';
@@ -28,6 +28,20 @@ interface EnrollmentModalProps extends EnrollmentSectionProps {
   onClose: () => void;
 }
 
+function isValidEmailAddress(raw: string): boolean {
+  const value = String(raw || '').trim().toLowerCase();
+  if (!value || value.length > 180) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || local.length > 64) return false;
+  if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+  if (!/^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+$/.test(local)) return false;
+  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain)) return false;
+  return /\.[a-z]{2,}$/.test(domain);
+}
+
 export function EnrollmentForm({
   lang,
   courses,
@@ -40,6 +54,7 @@ export function EnrollmentForm({
   autoFocusName = false,
 }: EnrollmentFormProps) {
   const t = useUiDictionary(lang);
+  const formSettings = useFormSettings();
   const reduceMotion = useReducedMotion();
   const formOpenedAtRef = useRef<number>(Date.now());
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -57,7 +72,6 @@ export function EnrollmentForm({
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
 
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -160,8 +174,7 @@ export function EnrollmentForm({
       next.phone = t.enrollment.errors.phone;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!email.trim() || !emailRegex.test(email.trim())) {
+    if (!isValidEmailAddress(email)) {
       next.email = t.enrollment.errors.email;
     }
 
@@ -220,9 +233,9 @@ export function EnrollmentForm({
           email: email.trim().toLowerCase(),
           language: lang,
           consent_privacy: consentPrivacy,
-          subscribe_marketing: subscribeMarketing,
-          ...(message.trim() ? { message: message.trim() } : {}),
-          ...(preferredContactTime ? { preferred_contact_time: preferredContactTime } : {}),
+          subscribe_marketing: formSettings.showMarketing ? subscribeMarketing : false,
+          ...(formSettings.showMessage && message.trim() ? { message: message.trim() } : {}),
+          ...(formSettings.showContactTime && preferredContactTime ? { preferred_contact_time: preferredContactTime } : {}),
           website_url: honeypot,
           form_opened_at: formOpenedAtRef.current,
           turnstile_token: turnstileToken,
@@ -287,7 +300,6 @@ export function EnrollmentForm({
   };
 
   const resetForm = () => {
-    setDetailsOpen(false);
     setName('');
     onSelectCourseSlug('');
     setPhoneInput('');
@@ -561,6 +573,7 @@ export function EnrollmentForm({
             id={`${idPrefix}-email`}
             name="email"
             type="email"
+            inputMode="email"
             required
             autoComplete="email"
             value={email}
@@ -582,103 +595,60 @@ export function EnrollmentForm({
           )}
         </div>
 
-        {/* Optional details, collapsed by default to keep the form short */}
-        <div className="pt-1">
-          <button
-            type="button"
-            onClick={() => setDetailsOpen((prev) => !prev)}
-            aria-expanded={detailsOpen}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#F87171] hover:text-[#FAFAFA] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232] rounded"
-          >
-            <ChevronDown
-              className={`w-4 h-4 transition-transform ${detailsOpen ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
-            {t.enrollment.detailsToggle}
-          </button>
-          {detailsOpen && (
-            <motion.div
-              id={`${idPrefix}-optional-details`}
-              role="region"
-              aria-label={t.enrollment.detailsToggle}
-              initial={reduceMotion ? false : { opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-4 pt-4"
-            >
-
-        {/* Message (optional) */}
-        <div>
-          <label
-            htmlFor={`${idPrefix}-message`}
-            className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
-          >
-            {t.enrollment.messageLabel}
-          </label>
-          <textarea
-            id={`${idPrefix}-message`}
-            name="message"
-            rows={3}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={t.enrollment.messagePlaceholder}
-            className="w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#E43232] resize-y"
-          />
-        </div>
-
-        {/* Preferred contact time (optional) */}
-        <div>
-          <label
-            htmlFor={`${idPrefix}-contact-time`}
-            className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
-          >
-            {t.enrollment.contactTimeLabel}
-          </label>
-          <div className="relative">
-            <select
-              id={`${idPrefix}-contact-time`}
-              name="preferred_contact_time"
-              value={preferredContactTime}
-              onChange={(e) => setPreferredContactTime(e.target.value)}
-              className={`w-full appearance-none pl-3.5 pr-10 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
-                preferredContactTime ? 'text-[#FAFAFA]' : 'text-[#71717A]'
-              }`}
-            >
-              <option value="">{t.enrollment.contactTimePlaceholder}</option>
-              {t.enrollment.contactTimeOptions.map((option) => (
-                <option key={option} value={option} className="bg-[#131316] text-[#FAFAFA]">
-                  {option}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="w-4 h-4 text-[#B0B0B5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-          </div>
-        </div>
-
-        {/* Separate optional marketing checkbox (double opt-in) - hidden in preview */}
-        {!isPreviewMode && (
+        {/* Optional message field (shown only when enabled in Admin) */}
+        {formSettings.showMessage && (
           <div>
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                id={`${idPrefix}-subscribe-marketing`}
-                name="subscribe_marketing"
-                type="checkbox"
-                checked={subscribeMarketing}
-                onChange={(e) => setSubscribeMarketing(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-[#303036] accent-[#E43232] shrink-0"
-              />
-              <span className="text-xs sm:text-sm text-[#B0B0B5] leading-snug">
-                {t.enrollment.marketingLabel}
-              </span>
+            <label
+              htmlFor={`${idPrefix}-message`}
+              className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
+            >
+              {t.enrollment.messageLabel}
             </label>
+            <textarea
+              id={`${idPrefix}-message`}
+              name="message"
+              rows={3}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder={t.enrollment.messagePlaceholder}
+              className="w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#E43232] resize-y"
+            />
           </div>
         )}
-            </motion.div>
-          )}
-        </div>
+
+        {/* Optional contact-time field (shown only when enabled in Admin) */}
+        {formSettings.showContactTime && (
+          <div>
+            <label
+              htmlFor={`${idPrefix}-contact-time`}
+              className="block text-sm font-medium text-[#FAFAFA] mb-1.5"
+            >
+              {t.enrollment.contactTimeLabel}
+            </label>
+            <div className="relative">
+              <select
+                id={`${idPrefix}-contact-time`}
+                name="preferred_contact_time"
+                value={preferredContactTime}
+                onChange={(e) => setPreferredContactTime(e.target.value)}
+                className={`w-full appearance-none pl-3.5 pr-10 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
+                  preferredContactTime ? 'text-[#FAFAFA]' : 'text-[#71717A]'
+                }`}
+              >
+                <option value="">{t.enrollment.contactTimePlaceholder}</option>
+                {t.enrollment.contactTimeOptions.map((option) => (
+                  <option key={option} value={option} className="bg-[#131316] text-[#FAFAFA]">
+                    {option}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="w-4 h-4 text-[#B0B0B5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        )}
 
         {/* Required Privacy Policy Consent */}
         <div className="pt-1">
@@ -731,6 +701,25 @@ export function EnrollmentForm({
             </p>
           )}
         </div>
+
+        {/* Optional marketing checkbox (shown only when enabled in Admin) */}
+        {formSettings.showMarketing && !isPreviewMode && (
+          <div>
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                id={`${idPrefix}-subscribe-marketing`}
+                name="subscribe_marketing"
+                type="checkbox"
+                checked={subscribeMarketing}
+                onChange={(e) => setSubscribeMarketing(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-[#303036] accent-[#E43232] shrink-0"
+              />
+              <span className="text-xs sm:text-sm text-[#B0B0B5] leading-snug">
+                {t.enrollment.marketingLabel}
+              </span>
+            </label>
+          </div>
+        )}
 
         {turnstileSiteKey && <div ref={turnstileRef} className="pt-1" />}
 

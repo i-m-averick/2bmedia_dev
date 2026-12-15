@@ -663,6 +663,10 @@ export function seedInitialData(): void {
   // rows are absent). From then on they live only in app_settings and are edited
   // via Admin -> Content/SEO tabs. No text defaults exist in frontend code.
   insertSettingIfMissing.run('site_brand_subline', 'Create The Next', now);
+  // Optional enrollment-form fields stay hidden until enabled in Admin -> Content.
+  insertSettingIfMissing.run('form_show_message', 'false', now);
+  insertSettingIfMissing.run('form_show_contact_time', 'false', now);
+  insertSettingIfMissing.run('form_show_marketing', 'false', now);
   for (const lang of ['ro', 'en', 'ru'] as const) {
     insertSettingIfMissing.run(`site_texts_${lang}`, JSON.stringify(NEUTRAL_DICTIONARY[lang]), now);
     insertSettingIfMissing.run(`legal_docs_${lang}`, JSON.stringify(NEUTRAL_LEGAL[lang]), now);

@@ -182,6 +182,9 @@ const CONTENT_SETTING_KEYS = [
   'site_contact_phone',
   'site_contact_email',
   'site_brand_subline',
+  'form_show_message',
+  'form_show_contact_time',
+  'form_show_marketing',
 ] as const;
 
 const CONTENT_JSON_KEYS = [
@@ -256,6 +259,11 @@ function getContentPayload() {
       phone: content.site_contact_phone || '',
       email: content.site_contact_email || '',
       brandSubline: content.site_brand_subline || '',
+    },
+    formSettings: {
+      showMessage: content.form_show_message === 'true',
+      showContactTime: content.form_show_contact_time === 'true',
+      showMarketing: content.form_show_marketing === 'true',
     },
   };
 }
@@ -497,6 +505,20 @@ app.get('/api/public/seo', (_req, res) => {
   res.json({ seo: getSeoSettings() });
 });
 
+function isValidEmailAddress(raw: string): boolean {
+  const value = String(raw || '').trim().toLowerCase();
+  if (!value || value.length > 180) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const local = parts[0];
+  const domain = parts[1];
+  if (!local || local.length > 64) return false;
+  if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+  if (!/^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+$/.test(local)) return false;
+  if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain)) return false;
+  return /\.[a-z]{2,}$/.test(domain);
+}
+
 app.post('/api/public/leads', async (req, res) => {
   const ip = getClientIp(req);
   if (!checkRateLimit(`lead_ip:${ip}`, 10, 15 * 60 * 1000)) {
@@ -545,8 +567,7 @@ app.post('/api/public/leads', async (req, res) => {
     fieldErrors.phone = 'invalid_phone';
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  if (!email || !emailRegex.test(email) || email.length > 180) {
+  if (!isValidEmailAddress(email)) {
     fieldErrors.email = 'invalid_email';
   }
 
@@ -1074,6 +1095,19 @@ app.put('/api/admin/settings/content', checkSameOrigin, requireAuth(['admin', 'e
     }
     if (typeof contacts.brandSubline === 'string') {
       upsert.run('site_brand_subline', sanitizePlainText(contacts.brandSubline.trim().slice(0, 120)), now);
+    }
+  }
+
+  if (body.formSettings && typeof body.formSettings === 'object' && !Array.isArray(body.formSettings)) {
+    const formSettings = body.formSettings as Record<string, unknown>;
+    if (typeof formSettings.showMessage === 'boolean') {
+      upsert.run('form_show_message', formSettings.showMessage ? 'true' : 'false', now);
+    }
+    if (typeof formSettings.showContactTime === 'boolean') {
+      upsert.run('form_show_contact_time', formSettings.showContactTime ? 'true' : 'false', now);
+    }
+    if (typeof formSettings.showMarketing === 'boolean') {
+      upsert.run('form_show_marketing', formSettings.showMarketing ? 'true' : 'false', now);
     }
   }
 

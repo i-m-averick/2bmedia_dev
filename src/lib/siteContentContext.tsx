@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { createEmptyDictionary, type UiDictionary } from './i18n';
 import { createEmptyLegalDocument, type LegalDocumentContent } from './legalDocs';
-import type { Lang, LegalDocSlug, SiteContacts, SiteContentPayload } from '../types';
+import type { FormSettings, Lang, LegalDocSlug, SiteContacts, SiteContentPayload } from '../types';
 
 // No code-side contact defaults: contacts come exclusively from the database.
 const DEFAULT_CONTACTS: SiteContacts = {
@@ -10,11 +10,18 @@ const DEFAULT_CONTACTS: SiteContacts = {
   brandSubline: '',
 };
 
+const EMPTY_FORM_SETTINGS: FormSettings = {
+  showMessage: false,
+  showContactTime: false,
+  showMarketing: false,
+};
+
 const EMPTY_PAYLOAD: SiteContentPayload = {
   content: {},
   dictionary: {},
   legal: {},
   contacts: DEFAULT_CONTACTS,
+  formSettings: EMPTY_FORM_SETTINGS,
 };
 
 function mergeTree<T>(base: T, override: unknown): T {
@@ -90,6 +97,11 @@ export function SiteContentProvider({
         email: (value.contacts?.email ?? '').trim(),
         brandSubline: (value.contacts?.brandSubline ?? '').trim(),
       },
+      formSettings: {
+        showMessage: value.formSettings?.showMessage === true,
+        showContactTime: value.formSettings?.showContactTime === true,
+        showMarketing: value.formSettings?.showMarketing === true,
+      },
     }),
     [value]
   );
@@ -109,6 +121,11 @@ export function useUiDictionary(lang: Lang): UiDictionary {
 export function useSiteContacts(): SiteContacts {
   const payload = useContext(SiteContentContext);
   return payload.contacts;
+}
+
+export function useFormSettings(): FormSettings {
+  const payload = useContext(SiteContentContext);
+  return payload.formSettings ?? EMPTY_FORM_SETTINGS;
 }
 
 export function useEffectiveLegalDoc(slug: LegalDocSlug, lang: Lang): LegalDocumentContent {
