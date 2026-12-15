@@ -42,6 +42,17 @@ function isValidEmailAddress(raw: string): boolean {
   return /\.[a-z]{2,}$/.test(domain);
 }
 
+const SUCCESS_PARTICLES = [
+  { x: -44, y: -30, color: '#22C55E', delay: 0.15 },
+  { x: 0, y: -52, color: '#FAFAFA', delay: 0.22 },
+  { x: 44, y: -30, color: '#F87171', delay: 0.18 },
+  { x: 54, y: 6, color: '#22C55E', delay: 0.28 },
+  { x: 38, y: 38, color: '#FAFAFA', delay: 0.2 },
+  { x: -38, y: 38, color: '#F87171', delay: 0.26 },
+  { x: -54, y: 6, color: '#FAFAFA', delay: 0.32 },
+  { x: 8, y: 54, color: '#22C55E', delay: 0.24 },
+];
+
 export function EnrollmentForm({
   lang,
   courses,
@@ -299,30 +310,6 @@ export function EnrollmentForm({
     }
   };
 
-  const resetForm = () => {
-    setName('');
-    onSelectCourseSlug('');
-    setPhoneInput('');
-    setEmail('');
-    setMessage('');
-    setPreferredContactTime('');
-    setConsentPrivacy(false);
-    setSubscribeMarketing(false);
-    setErrors({});
-    setSubmitError('');
-    setSubmittedSuccess(false);
-    if (turnstileWidgetIdRef.current) {
-      const w = window as unknown as { turnstile?: { reset: (widgetId: string) => void } };
-      if (w.turnstile) {
-        try {
-          w.turnstile.reset(turnstileWidgetIdRef.current);
-        } catch {}
-      }
-    }
-    setTurnstileToken('');
-    formOpenedAtRef.current = Date.now();
-  };
-
   if (submittedSuccess) {
     return (
       <motion.div
@@ -354,13 +341,25 @@ export function EnrollmentForm({
               />
             </>
           )}
+          {!reduceMotion &&
+            SUCCESS_PARTICLES.map((p, idx) => (
+              <motion.span
+                key={idx}
+                aria-hidden="true"
+                className="absolute left-1/2 top-1/2 w-1.5 h-1.5 -ml-0.5 -mt-0.5 rounded-full"
+                style={{ backgroundColor: p.color }}
+                initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+                animate={{ x: p.x, y: p.y, opacity: [0, 1, 0], scale: [0.4, 1, 0.6] }}
+                transition={{ delay: p.delay, duration: 0.9, ease: 'easeOut' }}
+              />
+            ))}
           <motion.svg
             viewBox="0 0 52 52"
             className="w-20 h-20"
             aria-hidden="true"
             initial={reduceMotion ? false : { scale: 0.7 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            animate={{ scale: reduceMotion ? 1 : [0.7, 1.08, 1] }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
             style={{ transformOrigin: 'center' }}
           >
             <circle cx="26" cy="26" r="24" fill="#16A34A" />
@@ -389,23 +388,10 @@ export function EnrollmentForm({
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: reduceMotion ? 0 : 0.4, duration: 0.3 }}
-          className="text-sm sm:text-base text-[#B0B0B5] max-w-md mx-auto mb-6"
+          className="text-sm sm:text-base text-[#B0B0B5] max-w-md mx-auto"
         >
           {t.enrollment.successBody}
         </motion.p>
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: reduceMotion ? 0 : 0.5, duration: 0.3 }}
-        >
-          <button
-            type="button"
-            onClick={resetForm}
-            className="px-5 py-2.5 text-sm font-medium text-[#FAFAFA] bg-[#252528] border border-[#303036] hover:bg-[#313135] rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
-          >
-            {t.enrollment.resetBtn}
-          </button>
-        </motion.div>
       </motion.div>
     );
   }
@@ -737,10 +723,19 @@ export function EnrollmentForm({
           disabled={submitting}
           aria-busy={submitting}
           whileTap={reduceMotion || submitting ? undefined : { scale: 0.985 }}
-          className="w-full py-3 px-6 inline-flex items-center justify-center gap-2.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
+          className="w-full py-3 px-6 relative overflow-hidden inline-flex items-center justify-center gap-2.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
         >
-          {submitting && <Loader2 className="w-5 h-5 animate-spin shrink-0" aria-hidden="true" />}
-          <span>{submitting ? t.enrollment.submittingBtn : t.enrollment.submitBtn}</span>
+          {submitting && !reduceMotion && (
+            <motion.span aria-hidden="true" className="absolute inset-0 overflow-hidden" initial={false}>
+              <motion.span
+                className="absolute inset-y-0 w-1/3 -skew-x-12 bg-white/25"
+                animate={{ x: ['-140%', '380%'] }}
+                transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </motion.span>
+          )}
+          {submitting && <Loader2 className="w-5 h-5 animate-spin shrink-0 relative z-10" aria-hidden="true" />}
+          <span className="relative z-10">{submitting ? t.enrollment.submittingBtn : t.enrollment.submitBtn}</span>
         </motion.button>
 
         <p className="text-xs text-center text-[#9CA3AF]">

@@ -645,6 +645,9 @@ export function seedInitialData(): void {
   // One-time neutralisation of previously seeded unverified content in existing DBs.
   neutralizeExistingContent(now);
 
+  // One-time label fixes for existing DBs (first-name field, phone placeholder).
+  applyContentV2(now);
+
   // Default social links (YT, TT, TG, IG) editable via Admin
   const insertSettingIfMissing = db.prepare(
     'INSERT OR IGNORE INTO app_settings (key, value, updated_at) VALUES (?, ?, ?)'
@@ -863,5 +866,68 @@ function neutralizeExistingContent(now: string): void {
   } catch {
     try { db.exec('ROLLBACK'); } catch { /* no active transaction */ }
     // Neutralisation is best-effort at startup; never block server boot.
+  }
+}
+
+const CONTENT_V2_FLAG = 'content_updated_v2';
+
+// Exact-match label fixes in already-seeded site_texts_* rows: first-name-only
+// field and a phone placeholder that no longer duplicates the dial code shown
+// by the country selector. Admin-customised values are preserved.
+function applyContentV2(now: string): void {
+  try {
+    const flag = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(CONTENT_V2_FLAG) as { value: string } | undefined;
+    if (flag) return;
+
+    const replacements: Array<{ lang: 'ro' | 'en' | 'ru'; path: string; from: string; to: string }> = [
+      { lang: 'ro', path: 'enrollment.nameLabel', from: 'Nume și prenume', to: 'Prenume' },
+      { lang: 'ro', path: 'enrollment.namePlaceholder', from: 'Nume și prenume', to: 'Prenume' },
+      { lang: 'ro', path: 'enrollment.errors.name', from: 'Introduceți numele complet (minim 2 caractere).', to: 'Introduceți prenumele (minim 2 caractere).' },
+      { lang: 'ro', path: 'enrollment.phonePlaceholder', from: '+373 __ ___ ___', to: '69 123 456' },
+      { lang: 'en', path: 'enrollment.nameLabel', from: 'Full name', to: 'First name' },
+      { lang: 'en', path: 'enrollment.namePlaceholder', from: 'Full name', to: 'First name' },
+      { lang: 'en', path: 'enrollment.errors.name', from: 'Please enter your full name (at least 2 characters).', to: 'Please enter your first name (at least 2 characters).' },
+      { lang: 'en', path: 'enrollment.phonePlaceholder', from: '+373 __ ___ ___', to: '69 123 456' },
+      { lang: 'ru', path: 'enrollment.nameLabel', from: 'Имя и фамилия', to: 'Имя' },
+      { lang: 'ru', path: 'enrollment.namePlaceholder', from: 'Имя и фамилия', to: 'Имя' },
+      { lang: 'ru', path: 'enrollment.errors.name', from: 'Укажите имя и фамилию (минимум 2 символа).', to: 'Укажите имя (минимум 2 символа).' },
+      { lang: 'ru', path: 'enrollment.phonePlaceholder', from: '+373 __ ___ ___', to: '69 123 456' },
+    ];
+
+    db.exec('BEGIN IMMEDIATE');
+    const upsertSetting = db.prepare(
+      'INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at'
+    );
+    for (const lang of ['ro', 'en', 'ru'] as const) {
+      const key = `site_texts_${lang}`;
+      const row = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(key) as { value: string } | undefined;
+      if (!row) continue;
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(row.value) as Record<string, unknown>;
+      } catch {
+        continue;
+      }
+      let changed = false;
+      for (const r of replacements.filter((x) => x.lang === lang)) {
+        const parts = r.path.split('.');
+        let target: Record<string, unknown> | undefined = parsed;
+        for (const part of parts.slice(0, -1)) {
+          const next: unknown = target?.[part];
+          target = next !== null && typeof next === 'object' && !Array.isArray(next) ? (next as Record<string, unknown>) : undefined;
+        }
+        const leaf = parts[parts.length - 1];
+        if (target && target[leaf] === r.from) {
+          target[leaf] = r.to;
+          changed = true;
+        }
+      }
+      if (changed) upsertSetting.run(key, JSON.stringify(parsed), now);
+    }
+    db.prepare('INSERT OR IGNORE INTO app_settings (key, value, updated_at) VALUES (?, ?, ?)').run(CONTENT_V2_FLAG, '1', now);
+    db.exec('COMMIT');
+  } catch {
+    try { db.exec('ROLLBACK'); } catch { /* no active transaction */ }
+    // Best-effort at startup; never block server boot.
   }
 }
