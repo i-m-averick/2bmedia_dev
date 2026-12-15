@@ -72,7 +72,7 @@ export function FaqSection({ lang, faqs, onScrollToSection }: FaqSectionProps) {
                       id={panelId}
                       role="region"
                       aria-labelledby={btnId}
-                      className="px-5 pb-5 pt-1 text-sm sm:text-base text-[#B0B0B5] leading-relaxed border-t border-[#242429]/70"
+                      className="px-4 sm:px-5 pb-5 pt-4 text-sm sm:text-base text-[#B0B0B5] leading-relaxed border-t border-[#242429]/70 break-words"
                     >
                       {answer}
                     </div>

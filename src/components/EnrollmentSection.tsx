@@ -6,7 +6,7 @@ import { pickLocalized } from '../lib/i18n';
 import { useFormSettings, useUiDictionary } from '../lib/siteContentContext';
 import { captureInitialAttribution, trackAnalyticsEvent, trackLeadConversion } from '../lib/tracking';
 import type { Course, Lang } from '../types';
-import { InternationalPhoneField, resolveValidPhone } from './InternationalPhoneField';
+import { InternationalPhoneField, resolvePhoneDetails, resolveValidPhone } from './InternationalPhoneField';
 
 interface EnrollmentSectionProps {
   lang: Lang;
@@ -193,6 +193,19 @@ export function EnrollmentForm({
       next.consent_privacy = t.enrollment.errors.consent;
     }
     return { validationErrors: next, validPhone };
+  };
+
+  const handlePhoneBlur = () => {
+    if (!phoneInput.trim()) return;
+    const details = resolvePhoneDetails(phoneInput, countryIso2, dialCode);
+    if (!details) {
+      setErrors((prev) => (prev.phone ? prev : { ...prev, phone: t.enrollment.errors.phone }));
+      return;
+    }
+    setErrors((prev) => (prev.phone ? { ...prev, phone: '' } : prev));
+    setCountryIso2(details.countryIso2);
+    setDialCode(details.dialCode);
+    setPhoneInput(details.nationalFormatted);
   };
 
   const focusFirstError = (errs: Record<string, string>) => {
@@ -539,6 +552,7 @@ export function EnrollmentForm({
             placeholder={t.enrollment.phonePlaceholder}
             hasError={Boolean(errors.phone)}
             errorId={`${idPrefix}-phone-error`}
+            onBlur={handlePhoneBlur}
           />
           {errors.phone && (
             <p id={`${idPrefix}-phone-error`} className="mt-1.5 text-xs font-medium text-[#F87171]">

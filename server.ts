@@ -505,6 +505,19 @@ app.get('/api/public/seo', (_req, res) => {
   res.json({ seo: getSeoSettings() });
 });
 
+function isPlausibleNationalNumber(national: string): boolean {
+  if (!national || national.length < 6) return false;
+  if (new Set(national.split('')).size < 3) return false;
+  let ascending = true;
+  let descending = true;
+  for (let i = 1; i < national.length; i++) {
+    const diff = national.charCodeAt(i) - national.charCodeAt(i - 1);
+    if (diff !== 1) ascending = false;
+    if (diff !== -1) descending = false;
+  }
+  return !ascending && !descending;
+}
+
 function isValidEmailAddress(raw: string): boolean {
   const value = String(raw || '').trim().toLowerCase();
   if (!value || value.length > 180) return false;
@@ -563,7 +576,7 @@ app.post('/api/public/leads', async (req, res) => {
   }
 
   const parsedPhone = parsePhoneNumberFromString(rawPhone, 'MD');
-  if (!rawPhone || !parsedPhone || !parsedPhone.isValid()) {
+  if (!rawPhone || !parsedPhone || !parsedPhone.isValid() || !isPlausibleNationalNumber(parsedPhone.nationalNumber || '')) {
     fieldErrors.phone = 'invalid_phone';
   }
 
