@@ -92,3 +92,10 @@ npm run lint
 npm run build
 node scripts/ux_review.mjs
 bash scripts/seed.sh
+
+TELEGRAM PROJECT STATUS UPDATES
+Chat: "Rubinden Group 👾" supergroup, ID -1004313630284
+Bot: @twobmediagroup_bot (id 9150532024), token in .env TELEGRAM_BOT_TOKEN
+Tool: node scripts/notify_tg_group.mjs "эмодзи + текст"
+Rule: после завершения каждой задачи отправить краткий апдейт. Простой язык, без хэшей и путей.
+Emojis: ✅ готово, 🔄 делаем, ⚠️ блок, 🚀 публикация, 🔧 фикс, ✨ фича, 📋 сводка
