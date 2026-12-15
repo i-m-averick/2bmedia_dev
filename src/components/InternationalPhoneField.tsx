@@ -38,7 +38,27 @@ function isoToFlagEmoji(iso2: string): string {
   );
 }
 
-export function resolveValidPhone(rawValue: string, countryIso2: string, dialCode: string): string | null {
+function isPlausibleNationalNumber(national: string): boolean {
+  if (!national || national.length < 6) return false;
+  if (new Set(national.split('')).size < 3) return false;
+  let ascending = true;
+  let descending = true;
+  for (let i = 1; i < national.length; i++) {
+    const diff = national.charCodeAt(i) - national.charCodeAt(i - 1);
+    if (diff !== 1) ascending = false;
+    if (diff !== -1) descending = false;
+  }
+  return !ascending && !descending;
+}
+
+export interface ResolvedPhoneDetails {
+  e164: string;
+  countryIso2: CountryIso2;
+  dialCode: string;
+  nationalFormatted: string;
+}
+
+export function resolvePhoneDetails(rawValue: string, countryIso2: string, dialCode: string): ResolvedPhoneDetails | null {
   const trimmed = String(rawValue || '').trim();
   if (!trimmed) return null;
 
@@ -62,11 +82,27 @@ export function resolveValidPhone(rawValue: string, countryIso2: string, dialCod
 
   for (const candidate of candidates) {
     const parsed = parsePhoneNumberFromString(candidate, upperIso);
-    if (parsed && parsed.isValid()) {
-      return parsed.number;
-    }
+    if (!parsed || !parsed.isValid()) continue;
+    const national = parsed.nationalNumber || '';
+    if (!isPlausibleNationalNumber(national)) continue;
+    return {
+      e164: parsed.number,
+      countryIso2: (parsed.country || upperIso).toLowerCase() as CountryIso2,
+      dialCode: parsed.countryCallingCode || dialCode,
+      nationalFormatted: parsed.formatNational(),
+    };
   }
   return null;
+}
+
+export function resolveValidPhone(rawValue: string, countryIso2: string, dialCode: string): string | null {
+  return resolvePhoneDetails(rawValue, countryIso2, dialCode)?.e164 ?? null;
+}
+
+export function sanitizePhoneInput(raw: string): string {
+  const hasPlus = /^\D*\+/.test(raw);
+  const body = raw.replace(/[^\d\s\-()]/g, '').replace(/\+/g, '');
+  return `${hasPlus ? '+' : ''}${body}`.slice(0, 20);
 }
 
 interface InternationalPhoneFieldProps {
@@ -78,6 +114,7 @@ interface InternationalPhoneFieldProps {
   placeholder?: string;
   hasError?: boolean;
   errorId?: string;
+  onBlur?: () => void;
 }
 
 export function InternationalPhoneField({
@@ -89,6 +126,7 @@ export function InternationalPhoneField({
   placeholder,
   hasError = false,
   errorId,
+  onBlur,
 }: InternationalPhoneFieldProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -138,7 +176,8 @@ export function InternationalPhoneField({
   }, [open]);
 
   const handleInputChange = (nextRaw: string) => {
-    const trimmed = nextRaw.trim();
+    const cleaned = sanitizePhoneInput(nextRaw);
+    const trimmed = cleaned.trim();
     if (trimmed.startsWith('+')) {
       const guessed = guessCountryByPartialPhoneNumber({
         phone: trimmed,
@@ -146,11 +185,11 @@ export function InternationalPhoneField({
         currentCountryIso2: selectedCountry.iso2,
       });
       if (guessed.country && guessed.fullDialCodeMatch) {
-        onChange(nextRaw, guessed.country);
+        onChange(cleaned, guessed.country);
         return;
       }
     }
-    onChange(nextRaw, selectedCountry);
+    onChange(cleaned, selectedCountry);
   };
 
   const searchPlaceholder =
@@ -193,6 +232,7 @@ export function InternationalPhoneField({
         autoComplete="tel"
         value={value}
         onChange={(e) => handleInputChange(e.target.value)}
+        onBlur={onBlur}
         placeholder={placeholder}
         aria-invalid={hasError}
         aria-describedby={hasError ? errorId : undefined}
