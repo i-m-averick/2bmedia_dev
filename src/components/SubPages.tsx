@@ -130,7 +130,7 @@ export function CourseDetailPage({
             )}
           </div>
 
-          <div className="order-3 px-5 pb-5 sm:px-10 sm:pb-10">
+          <div className="order-3 px-5 pt-5 pb-5 sm:px-10 sm:pt-0 sm:pb-10">
             {metaItems.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-5 border-t border-b border-[#242429] mb-8">
                 {metaItems.map(({ Icon, label, value }) => (

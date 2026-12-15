@@ -175,6 +175,33 @@
   line-height: 1.6;
 }
 
+.tiptap-prose > :first-child {
+  margin-top: 0;
+}
+
+.tiptap-prose li > p {
+  margin-bottom: 0.25rem;
+}
+
+.tiptap-prose ul ul,
+.tiptap-prose ul ol,
+.tiptap-prose ol ul,
+.tiptap-prose ol ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.tiptap-prose hr {
+  border: none;
+  border-top: 1px solid #242429;
+  margin: 1.5rem 0;
+}
+
+.tiptap-prose img {
+  max-width: 100%;
+  border-radius: 0.75rem;
+}
+
 .tiptap-prose a {
   color: #F87171;
   text-decoration: underline;
