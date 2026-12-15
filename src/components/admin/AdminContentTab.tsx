@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RotateCcw, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { adminFetchJson } from '../../lib/adminApi';
-import { DICTIONARY, type UiDictionary } from '../../lib/i18n';
-import { ALL_LEGAL_SLUGS, getLegalDocument, type LegalDocumentContent } from '../../lib/legalDocs';
+import { type UiDictionary } from '../../lib/i18n';
+import { ALL_LEGAL_SLUGS, type LegalDocumentContent } from '../../lib/legalDocs';
 import { buildEffectiveDictionary, buildEffectiveLegalDoc } from '../../lib/siteContentContext';
 import type { AdminUser, Lang, LegalDocSlug, SiteContacts, SiteContentPayload } from '../../types';
 
@@ -41,7 +41,7 @@ function createInitialDictionaries(payload?: SiteContentPayload): Record<Lang, U
     content: {},
     dictionary: {},
     legal: {},
-    contacts: { phone: '+373 60 000 202', email: 'admissions@2bmediaschool.md', brandSubline: 'Create The Next' },
+    contacts: { phone: '', email: '', brandSubline: '' },
   };
   return {
     ru: buildEffectiveDictionary('ru', safePayload),
@@ -55,7 +55,7 @@ function createInitialLegal(payload?: SiteContentPayload): Record<Lang, Record<L
     content: {},
     dictionary: {},
     legal: {},
-    contacts: { phone: '+373 60 000 202', email: 'admissions@2bmediaschool.md', brandSubline: 'Create The Next' },
+    contacts: { phone: '', email: '', brandSubline: '' },
   };
   const out = { ro: {}, en: {}, ru: {} } as Record<Lang, Record<LegalDocSlug, LegalDocumentContent>>;
   for (const l of ['ru', 'ro', 'en'] as const) {
@@ -72,9 +72,9 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
   const [legalSlug, setLegalSlug] = useState<LegalDocSlug>('privacy-policy');
 
   const [contacts, setContacts] = useState<SiteContacts>({
-    phone: '+373 60 000 202',
-    email: 'admissions@2bmediaschool.md',
-    brandSubline: 'Create The Next',
+    phone: '',
+    email: '',
+    brandSubline: '',
   });
   const [dicts, setDicts] = useState<Record<Lang, UiDictionary>>(() => createInitialDictionaries());
   const [legalDocs, setLegalDocs] = useState<Record<Lang, Record<LegalDocSlug, LegalDocumentContent>>>(() =>
@@ -89,9 +89,9 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
 
   const hydrateFromPayload = useCallback((payload: SiteContentPayload) => {
     setContacts({
-      phone: payload.contacts?.phone || '+373 60 000 202',
-      email: payload.contacts?.email || 'admissions@2bmediaschool.md',
-      brandSubline: payload.contacts?.brandSubline || 'Create The Next',
+      phone: payload.contacts?.phone || '',
+      email: payload.contacts?.email || '',
+      brandSubline: payload.contacts?.brandSubline || '',
     });
     setDicts(createInitialDictionaries(payload));
     setLegalDocs(createInitialLegal(payload));
@@ -145,24 +145,6 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
     } finally {
       setSaving(false);
     }
-  };
-
-  const resetCurrentLanguageToDefaults = () => {
-    setDicts((prev) => ({
-      ...prev,
-      [langTab]: structuredClone(DICTIONARY[langTab]),
-    }));
-    setLegalDocs((prev) => {
-      const nextLangLegal = { ...prev[langTab] };
-      for (const slug of ALL_LEGAL_SLUGS) {
-        nextLangLegal[slug] = structuredClone(getLegalDocument(slug, langTab));
-      }
-      return { ...prev, [langTab]: nextLangLegal };
-    });
-    setStatusMessage({
-      type: 'ok',
-      text: `Значения по умолчанию для языка ${langTab.toUpperCase()} подставлены (нажмите «Сохранить все изменения», чтобы применить).`,
-    });
   };
 
   if (!canEdit) {
@@ -657,6 +639,9 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
                   {renderField('Подпись чекбокса маркетинга', d.enrollment.marketingLabel, (v) =>
                     updateDict('enrollment', { ...d.enrollment, marketingLabel: v })
                   )}
+                  {renderField('Кнопка необязательных деталей формы', d.enrollment.detailsToggle, (v) =>
+                    updateDict('enrollment', { ...d.enrollment, detailsToggle: v })
+                  )}
                   {renderField('Подпись доверия под кнопкой', d.enrollment.trustNote, (v) =>
                     updateDict('enrollment', { ...d.enrollment, trustNote: v })
                   )}
@@ -971,14 +956,6 @@ export function AdminContentTab({ token, currentUser }: { token: string; current
               <span>{saving ? 'Сохранение…' : 'Сохранить все изменения'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={resetCurrentLanguageToDefaults}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#4B505E] bg-[#F8F8F6] border border-[#D4D4CE] rounded-lg hover:bg-[#F1F1EE]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Сбросить {langTab.toUpperCase()} по умолчанию</span>
-            </button>
           </div>
         </form>
       </div>

@@ -221,7 +221,7 @@ export function AdminCoursesTab({ token }: { token: string }) {
               teacher_role_ro: '',
               teacher_role_en: '',
               teacher_role_ru: '',
-              teacher_photo_url: '/avatars/mentor-1.svg',
+              teacher_photo_url: '',
             });
           }}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg"
@@ -276,7 +276,7 @@ export function AdminCoursesTab({ token }: { token: string }) {
                 <label className="block text-xs font-semibold mb-1">ФИО преподавателя</label>
                 <input
                   type="text"
-                  placeholder="Moraru Alexandru"
+                  placeholder="Имя преподавателя"
                   value={editing.teacher_name || ''}
                   onChange={(e) => setEditing({ ...editing, teacher_name: e.target.value })}
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D4D4CE] rounded-lg"

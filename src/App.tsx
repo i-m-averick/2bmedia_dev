@@ -114,7 +114,7 @@ function removeMeta(attrName: 'name' | 'property', attrVal: string) {
 
 function toAbsoluteUrl(origin: string, rawPathOrUrl: string): string {
   const trimmed = rawPathOrUrl.trim();
-  if (!trimmed) return `${origin}/og-image.png`;
+  if (!trimmed) return '';
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return `${origin}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
 }
@@ -142,9 +142,9 @@ export default function App() {
     dictionary: {},
     legal: {},
     contacts: {
-      phone: '+373 60 000 202',
-      email: 'admissions@2bmediaschool.md',
-      brandSubline: 'Create The Next',
+      phone: '',
+      email: '',
+      brandSubline: '',
     },
   });
   const [seoSettings, setSeoSettings] = useState<Partial<SeoSettings>>({});
@@ -201,9 +201,9 @@ export default function App() {
             dictionary: parsed.dictionary || {},
             legal: parsed.legal || {},
             contacts: {
-              phone: parsed.contacts?.phone || '+373 60 000 202',
-              email: parsed.contacts?.email || 'admissions@2bmediaschool.md',
-              brandSubline: parsed.contacts?.brandSubline || 'Create The Next',
+              phone: parsed.contacts?.phone || '',
+              email: parsed.contacts?.email || '',
+              brandSubline: parsed.contacts?.brandSubline || '',
             },
           });
         }
@@ -356,29 +356,21 @@ export default function App() {
     if (route.kind === 'admin' || route.kind === 'not_found') return null;
     const lang = route.lang;
     const origin = canonicalOrigin;
-    const siteName = seoSettings.seo_site_name?.trim() || '2B Media School';
+    const dict = buildEffectiveDictionary(lang, siteContentPayload);
+    const siteName = seoSettings.seo_site_name?.trim() || dict.brandName;
 
     const organization = {
       '@context': 'https://schema.org',
       '@type': 'EducationalOrganization',
       name: siteName,
-      legalName: 'Rubinden Group SRL',
       url: `${origin}${getHomePath(lang)}`,
       logo: `${origin}/favicon.svg`,
       sameAs: socials.map((s) => s.url).filter(Boolean),
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'str. București 68',
-        addressLocality: 'Chisinau',
-        addressCountry: 'MD',
-      },
     };
 
     const schemas: unknown[] = [organization];
-
-    const dict = buildEffectiveDictionary(lang, siteContentPayload);
-    const homeLabel = lang === 'ru' ? 'Главная' : lang === 'en' ? 'Home' : 'Acasă';
-    const coursesLabel = lang === 'ru' ? 'Курсы' : lang === 'en' ? 'Courses' : 'Cursuri';
+    const homeLabel = dict.brandName;
+    const coursesLabel = dict.nav.courses;
     const newsLabel = dict.news.allTitle;
     const homeUrl = `${origin}${getHomePath(lang)}`;
 
@@ -405,7 +397,7 @@ export default function App() {
           name: pickLocalized(c, 'name', lang),
           description: pickLocalized(c, 'brief', lang),
           url: courseUrl,
-          provider: { '@type': 'Organization', name: `${siteName} · Rubinden Group SRL` },
+          provider: { '@type': 'Organization', name: siteName },
           inLanguage: lang === 'en' ? 'en' : lang === 'ru' ? 'ru' : 'ro',
           ...(c.image_url ? { image: toAbsoluteUrl(origin, c.image_url) } : {}),
         });
@@ -498,22 +490,11 @@ export default function App() {
     const ogTitleOverride = seoSettings[`seo_og_title_${lang}` as keyof SeoSettings]?.trim();
     const ogDescOverride = seoSettings[`seo_og_desc_${lang}` as keyof SeoSettings]?.trim();
 
-    const defaultHomeTitles: Record<Lang, string> = {
-      ro: '2B Media School — Producție Video, SMM & Audio',
-      en: '2B Media School — Video Production, SMM & Audio',
-      ru: '2B Media School — Видеопродакшн, SMM и Аудио',
-    };
-    const defaultHomeDescs: Record<Lang, string> = {
-      ro: '2B Media School (Rubinden Group SRL) — cursuri practice de producție video, SMM, podcasting și motion design cu mentori din industrie în Chișinău.',
-      en: '2B Media School (Rubinden Group SRL) — hands-on courses in video production, SMM, podcasting, and motion design with industry mentors in Chisinau.',
-      ru: '2B Media School (Rubinden Group SRL) — практические курсы видеопродакшна, SMM, подкастинга и моушн-дизайна с наставниками-практиками в Кишинёве.',
-    };
-
-    let title = homeTitleOverride || defaultHomeTitles[lang];
-    let desc = homeDescOverride || defaultHomeDescs[lang];
+    let title = homeTitleOverride || siteName;
+    let desc = homeDescOverride || t.hero.subtitle;
     let ogTitle = ogTitleOverride || title;
     let ogDesc = ogDescOverride || desc;
-    let ogImagePath = seoSettings.seo_default_og_image?.trim() || '/og-image.png';
+    let ogImagePath = seoSettings.seo_default_og_image?.trim() || '';
     let isMissingEntity = route.kind === 'not_found';
 
     if (route.kind === 'course') {
@@ -652,7 +633,7 @@ export default function App() {
 
       {route.kind === 'home' && (
         <main className="flex-1">
-          <Hero lang={lang} contentOverrides={siteContentPayload.content} onScrollToSection={scrollToSection} />
+          <Hero lang={lang} onScrollToSection={scrollToSection} />
           <AboutSection lang={lang} />
           <CoursesSection
             lang={lang}

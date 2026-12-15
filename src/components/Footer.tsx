@@ -176,22 +176,24 @@ export function Footer({
           <div className="lg:col-span-3">
             <h3 className="text-sm font-semibold text-[#FAFAFA] mb-4">{t.footer.contactsTitle}</h3>
             <div className="space-y-2 text-sm text-[#B0B0B5] break-words">
-              <p>{t.footer.address}</p>
-              {!isPreviewMode && (
-                <>
-                  <p className="tabular-nums">
-                    <a href={`tel:${contacts.phone.replace(/[^\d+]/g, '')}`} className="hover:text-[#FAFAFA] transition-colors">
-                      {contacts.phone}
-                    </a>
-                  </p>
-                  <p>
-                    <a href={`mailto:${contacts.email}`} className="hover:text-[#FAFAFA] transition-colors break-all">
-                      {contacts.email}
-                    </a>
-                  </p>
-                </>
+              {t.footer.address?.trim() && <p>{t.footer.address}</p>}
+              {!isPreviewMode && contacts.phone?.trim() && (
+                <p className="tabular-nums">
+                  <a href={`tel:${contacts.phone.replace(/[^\d+]/g, '')}`} className="hover:text-[#FAFAFA] transition-colors">
+                    {contacts.phone}
+                  </a>
+                </p>
               )}
-              <p className="pt-2 text-xs text-[#9CA3AF]">{t.footer.entityLine}</p>
+              {!isPreviewMode && contacts.email?.trim() && (
+                <p>
+                  <a href={`mailto:${contacts.email}`} className="hover:text-[#FAFAFA] transition-colors break-all">
+                    {contacts.email}
+                  </a>
+                </p>
+              )}
+              {t.footer.entityLine?.trim() && (
+                <p className="pt-2 text-xs text-[#9CA3AF]">{t.footer.entityLine}</p>
+              )}
             </div>
           </div>
         </div>

@@ -75,8 +75,8 @@ export function BrandSquareSvg({ size = 44, className = '' }: BrandMarkProps) {
 
 export function BrandLogo({
   compact = false,
-  title = '2B Media School',
-  subline = 'Create The Next',
+  title = '',
+  subline = '',
 }: {
   compact?: boolean;
   title?: string;
@@ -130,9 +130,11 @@ export function SocialIcon({ platform }: { platform: 'yt' | 'tg' | 'ig' | 'tikto
   );
 }
 
+// No code-side social defaults: URLs come exclusively from the database
+// (Admin -> Socials tab). Empty entries are hidden by Header/Footer.
 export const DEFAULT_SOCIAL_LINKS: Array<{ id: 'yt' | 'tiktok' | 'tg' | 'ig'; label: string; url: string }> = [
-  { id: 'yt', label: 'YouTube', url: 'https://www.youtube.com/@2bmediaschool' },
-  { id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@2bmediaschool' },
-  { id: 'tg', label: 'Telegram', url: 'https://t.me/twobmediaschool' },
-  { id: 'ig', label: 'Instagram', url: 'https://www.instagram.com/2bmediaschool' },
+  { id: 'yt', label: 'YouTube', url: '' },
+  { id: 'tiktok', label: 'TikTok', url: '' },
+  { id: 'tg', label: 'Telegram', url: '' },
+  { id: 'ig', label: 'Instagram', url: '' },
 ];

@@ -4,10 +4,10 @@ import { adminFetchJson, parseJsonSafe } from '../../lib/adminApi';
 import type { AdminUser, SeoSettings } from '../../types';
 
 const EMPTY_SEO: SeoSettings = {
-  seo_site_name: '2B Media School',
+  seo_site_name: '',
   seo_canonical_base: '',
   seo_allow_indexing: 'true',
-  seo_default_og_image: '/og-image.png',
+  seo_default_og_image: '',
   seo_google_verification: '',
   seo_home_title_ro: '',
   seo_home_title_en: '',
