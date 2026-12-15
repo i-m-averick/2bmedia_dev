@@ -136,6 +136,14 @@ Auto-resume runner (scripts/opencode-runner.mjs): if an opencode run dies mid-ta
 
 Anti-stop rule: project-orchestrator must not end a turn with commentary, a plan, or "agent launched" while task criteria are unmet; a provider stream error, quota limit or compaction failure is a resume point (re-check git status/diff, continue from the last verified step), never a silent completion.
 
+SESSION CONTINUITY RULE (mandatory, added by owner request 2026-12-16):
+At the end of EVERY task, before the final report, the orchestrator MUST leave the project in a state from which any new session can continue immediately without rediscovering anything:
+1. Update the STATE SNAPSHOT at the top of PROJECT_HANDOFF.md (replace the previous snapshot, keep it compact): date, git branch + HEAD commit + sync with origin, working tree status (clean, or exact list of uncommitted files and why), what was changed and deployed (production version/commit, DB backup filenames under ~/backups-maint if a deploy happened), which checks actually ran and their results, open blockers and the exact next step. Also update any stale lines elsewhere in PROJECT_HANDOFF.md that the task contradicts (production state, verification status, open items).
+2. If the task changed architecture, invariants, commands or conventions, also update AGENTS.md in the same commit.
+3. Commit the documentation updates and push them (same working branch; merged/deployed state must be reflected — if docs were updated after merge, push the docs commit to the tracking branch and merge it too, or fold docs into the task commit).
+4. Never end a session with half-finished uncommitted code changes whose state exists only in the conversation. If work must stop mid-task, the snapshot must say exactly what is done, what is not, and how to resume (commands to re-run).
+5. Secrets never go into AGENTS.md/PROJECT_HANDOFF.md (no tokens, passwords, chat ids beyond what is already public in them); reference env var names and masked fingerprints only.
+
 UI STANDARD
 Reuse existing project components first. For new UI primitives and compositions, use shadcn/ui and the official catalog (https://ui.shadcn.com/docs/components). Do not add a second design system, do not reinitialize shadcn/ui, and do not install third-party Registry items without source, license, dependency and accessibility review. Keep the existing dark-first tokens (#0A0A0A canvas, #E43232 brand red), Tailwind v4 conventions and responsive behavior at 375, 768 and 1440 px.
 

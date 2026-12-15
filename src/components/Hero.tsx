@@ -83,6 +83,8 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
         src="/src/assets/images/hero_media_studio_1796423036779.jpg"
         alt={t.hero.studioCaption}
         referrerPolicy="no-referrer"
+        fetchPriority="high"
+        decoding="async"
         className="absolute inset-0 w-full h-full object-cover object-center opacity-20"
       />
       <div aria-hidden="true" className="absolute inset-0 hero-gradients" />
@@ -111,7 +113,6 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
                 ref={logoTiltRef}
                 data-testid="hero-tracking-logo"
                 className="relative flex items-center justify-center will-change-transform"
-                aria-label="2B Media School"
               >
                 <BrandSquareSvg size={96} />
               </div>

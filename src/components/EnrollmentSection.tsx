@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ChevronDown, Loader2, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { CountryIso2 } from 'react-international-phone';
@@ -7,7 +7,14 @@ import { useFormSettings, useUiDictionary } from '../lib/siteContentContext';
 import { captureInitialAttribution, trackAnalyticsEvent, trackLeadConversion } from '../lib/tracking';
 import type { Course, Lang } from '../types';
 import { SuccessCheck } from './SuccessCheck';
-import { InternationalPhoneField, resolvePhoneDetails, resolveValidPhone } from './InternationalPhoneField';
+// The phone stack (200-country selector data + libphonenumber metadata)
+// is heavy and only needed when the visitor interacts with the phone
+// field: both the selector UI and the resolvers load on demand instead
+// of in the initial bundle.
+const InternationalPhoneField = lazy(() =>
+  import('./InternationalPhoneField').then((m) => ({ default: m.InternationalPhoneField }))
+);
+const loadPhoneResolvers = () => import('../lib/phone');
 
 interface EnrollmentSectionProps {
   lang: Lang;
@@ -160,7 +167,7 @@ export function EnrollmentForm({
     };
   }, [turnstileSiteKey, lang]);
 
-  const validateClient = (): { validationErrors: Record<string, string>; validPhone: string | null } => {
+  const validateClient = (validPhone: string | null): Record<string, string> => {
     const next: Record<string, string> = {};
     if (name.trim().length < 2) {
       next.name = t.enrollment.errors.name;
@@ -170,7 +177,6 @@ export function EnrollmentForm({
       next.course_slug = t.enrollment.errors.course;
     }
 
-    const validPhone = resolveValidPhone(phoneInput, countryIso2, dialCode);
     if (!validPhone) {
       next.phone = t.enrollment.errors.phone;
     }
@@ -182,11 +188,12 @@ export function EnrollmentForm({
     if (!consentPrivacy) {
       next.consent_privacy = t.enrollment.errors.consent;
     }
-    return { validationErrors: next, validPhone };
+    return next;
   };
 
-  const handlePhoneBlur = () => {
+  const handlePhoneBlur = async () => {
     if (!phoneInput.trim()) return;
+    const { resolvePhoneDetails } = await loadPhoneResolvers();
     const details = resolvePhoneDetails(phoneInput, countryIso2, dialCode);
     if (!details) {
       setErrors((prev) => (prev.phone ? prev : { ...prev, phone: t.enrollment.errors.phone }));
@@ -221,7 +228,9 @@ export function EnrollmentForm({
     if (submittingRef.current) return;
     setSubmitError('');
 
-    const { validationErrors, validPhone } = validateClient();
+    const { resolveValidPhone } = await loadPhoneResolvers().catch(() => ({ resolveValidPhone: null as unknown as typeof import('../lib/phone').resolveValidPhone }));
+    const validPhone = resolveValidPhone ? resolveValidPhone(phoneInput, countryIso2, dialCode) : null;
+    const validationErrors = validateClient(validPhone);
     if (Object.keys(validationErrors).length > 0 || !validPhone) {
       setErrors(validationErrors);
       focusFirstError(validationErrors);
@@ -447,7 +456,7 @@ export function EnrollmentForm({
               aria-invalid={Boolean(errors.course_slug)}
               aria-describedby={errors.course_slug ? `${idPrefix}-course-error` : undefined}
               className={`w-full appearance-none pl-3.5 pr-10 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
-                selectedCourseSlug ? 'text-[#FAFAFA]' : 'text-[#71717A]'
+                selectedCourseSlug ? 'text-[#FAFAFA]' : 'text-[#A1A1AA]'
               } ${errors.course_slug ? 'border-[#F87171]' : 'border-[#303036]'}`}
             >
               <option value="">{t.enrollment.coursePlaceholder}</option>
@@ -477,22 +486,40 @@ export function EnrollmentForm({
           >
             {t.enrollment.phoneLabel} <span className="text-[#F87171]">*</span>
           </label>
-          <InternationalPhoneField
-            id={`${idPrefix}-phone`}
-            lang={lang}
-            value={phoneInput}
-            countryIso2={countryIso2}
-            onChange={(nextVal, nextCountry) => {
-              setPhoneInput(nextVal);
-              setCountryIso2(nextCountry.iso2);
-              setDialCode(nextCountry.dialCode);
-              if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
-            }}
-            placeholder={t.enrollment.phonePlaceholder}
-            hasError={Boolean(errors.phone)}
-            errorId={`${idPrefix}-phone-error`}
-            onBlur={handlePhoneBlur}
-          />
+          <Suspense
+            fallback={
+              <input
+                id={`${idPrefix}-phone`}
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                disabled
+                placeholder={t.enrollment.phonePlaceholder}
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? `${idPrefix}-phone-error` : undefined}
+                className={`w-full px-3.5 py-2.5 text-sm bg-[#0A0A0A] border rounded-lg text-[#FAFAFA] placeholder:text-[#A1A1AA] tabular-nums ${
+                  errors.phone ? 'border-[#F87171]' : 'border-[#303036]'
+                }`}
+              />
+            }
+          >
+            <InternationalPhoneField
+              id={`${idPrefix}-phone`}
+              lang={lang}
+              value={phoneInput}
+              countryIso2={countryIso2}
+              onChange={(nextVal, nextCountry) => {
+                setPhoneInput(nextVal);
+                setCountryIso2(nextCountry.iso2);
+                setDialCode(nextCountry.dialCode);
+                if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+              }}
+              placeholder={t.enrollment.phonePlaceholder}
+              hasError={Boolean(errors.phone)}
+              errorId={`${idPrefix}-phone-error`}
+              onBlur={handlePhoneBlur}
+            />
+          </Suspense>
           {errors.phone && (
             <p id={`${idPrefix}-phone-error`} className="mt-1.5 text-xs font-medium text-[#F87171]">
               {errors.phone}
@@ -571,7 +598,7 @@ export function EnrollmentForm({
                 value={preferredContactTime}
                 onChange={(e) => setPreferredContactTime(e.target.value)}
                 className={`w-full appearance-none pl-3.5 pr-10 py-2.5 text-sm bg-[#0A0A0A] border border-[#303036] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#E43232] ${
-                  preferredContactTime ? 'text-[#FAFAFA]' : 'text-[#71717A]'
+                  preferredContactTime ? 'text-[#FAFAFA]' : 'text-[#A1A1AA]'
                 }`}
               >
                 <option value="">{t.enrollment.contactTimePlaceholder}</option>

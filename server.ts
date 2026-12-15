@@ -28,6 +28,8 @@ import {
   type AuthTokenPayload,
 } from './server/security.ts';
 import { seedInitialData } from './server/seed.ts';
+import { NEUTRAL_DICTIONARY } from './server/neutralContent.ts';
+import { NEUTRAL_LEGAL } from './server/neutralLegal.ts';
 
 initSchema();
 
@@ -2289,6 +2291,199 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API route not found' });
 });
 
+// ---- Server-side SEO head injection + real status codes for the SPA shell ----
+// Non-JS crawlers (and the raw HTML response) get a correct title/meta/
+// canonical/robots and HTTP status (200 for known routes, 404 for unknown
+// or missing entities) instead of an empty shell served with a blanket 200.
+// The React app overwrites these tags with identical values via its upsert
+// helpers once it boots. Values come from the same DB sources the client
+// uses (seo_* settings, site_texts/legal_docs, course/news rows).
+type SeoLang = 'ro' | 'en' | 'ru';
+const SEO_LANGS: SeoLang[] = ['ro', 'en', 'ru'];
+const SEO_LEGAL_SLUGS = ['privacy-policy', 'cookie-policy', 'terms', 'consent-processing', 'enrollment-rules', 'minors-policy'];
+
+function digSeoText(tree: unknown, path: string[]): string {
+  let cur: unknown = tree;
+  for (const k of path) {
+    if (!cur || typeof cur !== 'object') return '';
+    cur = (cur as Record<string, unknown>)[k];
+  }
+  return typeof cur === 'string' ? cur : '';
+}
+
+type SeoContentPayload = ReturnType<typeof getContentPayload>;
+
+function seoDictText(payload: SeoContentPayload, lang: SeoLang, path: string[]): string {
+  return digSeoText(payload.dictionary[lang], path) || digSeoText(NEUTRAL_DICTIONARY[lang], path);
+}
+
+function toAbsoluteSeoUrl(origin: string, raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `${origin}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
+}
+
+function serveIndexWithSeo(req: Request, res: Response, indexPath: string) {
+  const seo = getSeoSettings();
+  const origin = resolvePublicBaseUrl(req, seo);
+  const payload = getContentPayload();
+  const clean = (req.path || '/').replace(/\/+$/, '') || '/';
+  const parts = clean.split('/').filter(Boolean);
+  let lang: SeoLang = 'ro';
+  let rest = parts;
+  if (parts[0] === 'ro' || parts[0] === 'en' || parts[0] === 'ru') {
+    lang = parts[0] as SeoLang;
+    rest = parts.slice(1);
+  }
+
+  const isAdmin = (clean === '/admin' || clean.startsWith('/admin/')) && !isPublicPreviewMode;
+  const siteName = seo.seo_site_name?.trim() || seoDictText(payload, lang, ['brandName']) || '2B Media School';
+  const homeDescFallback =
+    seo[`seo_home_desc_${lang}`]?.trim() || seoDictText(payload, lang, ['hero', 'subtitle']);
+
+  let title = seo[`seo_home_title_${lang}`]?.trim() || siteName;
+  let desc = homeDescFallback;
+  let ogTitle = seo[`seo_og_title_${lang}`]?.trim() || title;
+  let ogDesc = seo[`seo_og_desc_${lang}`]?.trim() || desc;
+  let ogImagePath = seo.seo_default_og_image?.trim() || '/og-image.png';
+  let entityImagePath = '';
+  let status = 200;
+  let missing = false;
+  let canonicalPath: string | null = lang === 'ro' ? '/' : `/${lang}`;
+  const subPath = rest.length > 0 ? `/${rest.join('/')}` : '';
+
+  if (isAdmin) {
+    title = 'Админ-панель · 2B Media School';
+    desc = '';
+    ogTitle = title;
+    ogDesc = '';
+    canonicalPath = null;
+  } else if (rest.length === 0) {
+    // home (canonicalPath already set above)
+  } else if (rest.length === 1 && rest[0] === 'news') {
+    title = `${seoDictText(payload, lang, ['news', 'allTitle']) || 'News'} — ${siteName}`;
+    desc = seoDictText(payload, lang, ['news', 'allSubtitle']);
+    ogTitle = title;
+    ogDesc = desc;
+    canonicalPath = `/${lang}/news`;
+  } else if (rest.length === 2 && rest[0] === 'courses') {
+    const row = db
+      .prepare('SELECT * FROM courses WHERE slug = ? AND active = 1')
+      .get(rest[1]) as Record<string, string> | undefined;
+    if (!row) {
+      missing = true;
+    } else {
+      const pick = (prefix: string) => row[`${prefix}_${lang}`] || row[`${prefix}_ro`] || '';
+      const name = pick('name');
+      title = pick('seo_title') || `${name} — ${siteName}`;
+      desc = pick('seo_desc') || pick('brief');
+      ogTitle = title;
+      ogDesc = desc;
+      ogImagePath = row.image_url || ogImagePath;
+      entityImagePath = row.image_url || '';
+      canonicalPath = `/${lang}/courses/${rest[1]}`;
+    }
+  } else if (rest.length === 2 && rest[0] === 'news') {
+    const row = db
+      .prepare("SELECT * FROM news WHERE slug = ? AND status = 'published'")
+      .get(rest[1]) as Record<string, string> | undefined;
+    if (!row) {
+      missing = true;
+    } else {
+      const pick = (prefix: string) => row[`${prefix}_${lang}`] || row[`${prefix}_ro`] || '';
+      const headline = pick('title');
+      title = pick('seo_title') || `${headline} — ${siteName}`;
+      desc = pick('seo_desc') || pick('brief');
+      ogTitle = title;
+      ogDesc = desc;
+      ogImagePath = row.cover_url || ogImagePath;
+      entityImagePath = row.cover_url || '';
+      canonicalPath = `/${lang}/news/${rest[1]}`;
+    }
+  } else if (rest.length === 2 && rest[0] === 'legal' && SEO_LEGAL_SLUGS.includes(rest[1])) {
+    const slug = rest[1] as keyof typeof NEUTRAL_LEGAL.ro;
+    const doc =
+      ((payload.legal[lang] as Record<string, { title?: string; sections?: Array<{ paragraphs?: string[] }> }>)[slug] as
+        | { title?: string; sections?: Array<{ paragraphs?: string[] }> }
+        | undefined) || NEUTRAL_LEGAL[lang][slug];
+    const docTitle = doc?.title || slug;
+    title = `${docTitle} — ${siteName}`;
+    const firstPara = (doc?.sections?.[0]?.paragraphs?.[0] || '').replace(/<[^>]*>/g, '').trim();
+    desc = firstPara
+      ? firstPara.length > 160
+        ? firstPara.slice(0, 160).replace(/\s+\S*$/, '')
+        : firstPara
+      : homeDescFallback;
+    ogTitle = title;
+    ogDesc = desc;
+    canonicalPath = `/${lang}/legal/${slug}`;
+  } else {
+    missing = true;
+  }
+
+  if (missing) {
+    title = `404 — ${seoDictText(payload, lang, ['notFound', 'title'])} · ${siteName}`;
+    ogTitle = title;
+    desc = homeDescFallback;
+    ogDesc = desc;
+    canonicalPath = null;
+    status = 404;
+  }
+
+  const allowIndexing = seo.seo_allow_indexing !== 'false' && !missing && !isAdmin;
+  const robots = allowIndexing ? 'index, follow' : 'noindex, nofollow';
+  const ogImage = toAbsoluteSeoUrl(origin, ogImagePath || '/og-image.png');
+
+  let html = fs.readFileSync(indexPath, 'utf8');
+  html = html.replace(/<title>.*?<\/title>/s, `<title>${escapeXml(title)}</title>`);
+  const tag = (name: string, attr: 'name' | 'property', content: string) =>
+    content ? `<meta ${attr}="${name}" content="${escapeXml(content)}">` : '';
+  const tags: string[] = [
+    tag('description', 'name', desc),
+    tag('og:title', 'property', ogTitle),
+    tag('og:description', 'property', ogDesc),
+    tag('og:site_name', 'property', siteName),
+    tag('twitter:title', 'name', ogTitle),
+    tag('twitter:description', 'name', ogDesc),
+    isAdmin ? '' : `<meta name="twitter:image" content="${escapeXml(ogImage)}">`,
+  ];
+  if (entityImagePath && !missing && !isAdmin) {
+    tags.push(`<link rel="preload" as="image" href="${escapeXml(entityImagePath)}" fetchpriority="high">`);
+  }
+  if (rest.length === 0 && !missing && !isAdmin) {
+    // Hero LCP image: preload with the exact URL the <img> uses (a static
+    // preload in index.html gets rewritten by Vite to a hashed asset URL
+    // that the rendered <img> never requests).
+    tags.push('<link rel="preload" as="image" href="/src/assets/images/hero_media_studio_1796423036779.jpg" fetchpriority="high">');
+  }
+  if (canonicalPath) {
+    const canonicalUrl = `${origin}${canonicalPath}`;
+    tags.push(`<meta property="og:url" content="${escapeXml(canonicalUrl)}">`);
+    tags.push(`<link rel="canonical" href="${escapeXml(canonicalUrl)}">`);
+    for (const code of SEO_LANGS) {
+      const href = `${origin}${subPath ? `/${code}${subPath}` : code === 'ro' ? '/' : `/${code}`}`;
+      tags.push(`<link rel="alternate" hreflang="${code}" href="${escapeXml(href)}">`);
+    }
+    const xDefault = `${origin}${subPath ? `/ro${subPath}` : '/'}`;
+    tags.push(`<link rel="alternate" hreflang="x-default" href="${escapeXml(xDefault)}">`);
+  }
+  if (/<meta\s+property="og:image"/.test(html) && !isAdmin) {
+    html = html.replace(/<meta\s+property="og:image"[^>]*>/, `<meta property="og:image" content="${escapeXml(ogImage)}">`);
+  } else if (!isAdmin) {
+    tags.push(`<meta property="og:image" content="${escapeXml(ogImage)}">`);
+  }
+  if (/<meta\s+name="robots"/.test(html)) {
+    html = html.replace(/<meta\s+name="robots"[^>]*>/, `<meta name="robots" content="${robots}">`);
+  } else {
+    tags.push(`<meta name="robots" content="${robots}">`);
+  }
+  html = html.replace('</head>', `${tags.filter(Boolean).join('\n')}\n</head>`);
+
+  if (isAdmin) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.status(status).type('html').send(html);
+}
+
 async function startServer(): Promise<void> {
   const isProd = process.env.NODE_ENV === 'production';
   const port = Number(process.env.PORT || 3000);
@@ -2306,9 +2501,9 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', (req, res) => {
+      serveIndexWithSeo(req, res, path.join(distDir, 'index.html'));
     });
   }
 
