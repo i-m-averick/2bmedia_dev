@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
-import { DEFAULT_SOCIAL_LINKS } from './components/BrandMark';
+import { BrandSquareSvg, DEFAULT_SOCIAL_LINKS } from './components/BrandMark';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { CoursesSection } from './components/CoursesSection';
 import { EnrollmentModal, EnrollmentSection } from './components/EnrollmentSection';
@@ -144,6 +144,43 @@ function PageDetailSkeleton() {
         <div className="h-4 w-3/4 rounded bg-[#1C1C20] animate-pulse" />
       </div>
     </div>
+  );
+}
+
+function NotFoundPage({
+  t,
+  lang,
+  onNavigate,
+}: {
+  t: ReturnType<typeof buildEffectiveDictionary>;
+  lang: Lang;
+  onNavigate: (path: string) => void;
+}) {
+  const homeHref = getHomePath(lang);
+  return (
+    <main className="flex-1 py-24 text-center px-4">
+      <div className="flex justify-center mb-6">
+        <BrandSquareSvg size={56} />
+      </div>
+      <h1 className="text-3xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
+      <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => onNavigate(homeHref)}
+          className="inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
+        >
+          {t.notFound.backHome}
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate(`${homeHref}#courses`)}
+          className="inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 bg-[#252528] border border-[#303036] hover:bg-[#313135] text-[#FAFAFA] rounded-lg text-sm font-medium"
+        >
+          {t.nav.courses}
+        </button>
+      </div>
+    </main>
   );
 }
 
@@ -692,19 +729,7 @@ export default function App() {
               return <PageDetailSkeleton />;
             }
             if (!course) {
-              return (
-                <main className="py-24 text-center px-4">
-                  <h1 className="text-2xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
-                  <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
-                  <button
-                    type="button"
-                    onClick={() => navigate(getHomePath(lang))}
-                    className="px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
-                  >
-                    {t.notFound.backHome}
-                  </button>
-                </main>
-              );
+              return <NotFoundPage t={t} lang={lang} onNavigate={navigate} />;
             }
             return (
               <CourseDetailPage
@@ -736,19 +761,7 @@ export default function App() {
               return <PageDetailSkeleton />;
             }
             if (!article) {
-              return (
-                <main className="py-24 text-center px-4">
-                  <h1 className="text-2xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
-                  <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
-                  <button
-                    type="button"
-                    onClick={() => navigate(getHomePath(lang))}
-                    className="px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
-                  >
-                    {t.notFound.backHome}
-                  </button>
-                </main>
-              );
+              return <NotFoundPage t={t} lang={lang} onNavigate={navigate} />;
             }
             return <NewsDetailPage lang={lang} article={article} onNavigate={navigate} />;
           })()}
@@ -761,19 +774,7 @@ export default function App() {
         </div>
       )}
 
-      {route.kind === 'not_found' && (
-        <main className="flex-1 py-24 text-center px-4">
-          <h1 className="text-3xl font-bold mb-2 text-[#FAFAFA]">{t.notFound.title}</h1>
-          <p className="text-[#B0B0B5] mb-6">{t.notFound.body}</p>
-          <button
-            type="button"
-            onClick={() => navigate(getHomePath(lang))}
-            className="px-5 py-2.5 bg-[#E43232] hover:bg-[#F04444] text-[#0A0A0A] rounded-lg text-sm font-semibold"
-          >
-            {t.notFound.backHome}
-          </button>
-        </main>
-      )}
+      {route.kind === 'not_found' && <NotFoundPage t={t} lang={lang} onNavigate={navigate} />}
 
       {route.kind === 'home' && (
         <MobileCtaBar

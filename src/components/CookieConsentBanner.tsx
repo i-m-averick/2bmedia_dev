@@ -59,10 +59,10 @@ export function CookieConsentBanner({
     <div
       role="dialog"
       aria-label={t.cookie.title}
-      className="fixed bottom-16 sm:bottom-4 right-4 left-4 sm:left-auto sm:max-w-lg z-50 bg-[#131316]/95 backdrop-blur-md border border-[#303036] rounded-xl shadow-2xl p-5 text-[#FAFAFA]"
+      className={`fixed bottom-3 sm:bottom-4 right-3 left-3 sm:right-4 sm:left-auto sm:max-w-lg z-50 overflow-y-auto bg-[#131316]/95 border border-[#303036] rounded-xl shadow-2xl p-4 sm:p-5 text-[#FAFAFA] ${showDetails ? 'max-h-[85dvh]' : 'max-h-[42dvh]'}`}
     >
       <h3 className="text-base font-bold text-[#FAFAFA] mb-1.5">{t.cookie.title}</h3>
-      <p className="text-xs sm:text-sm text-[#B0B0B5] leading-relaxed mb-3">
+      <p className="text-xs sm:text-sm text-[#B0B0B5] leading-relaxed mb-3 line-clamp-2 sm:line-clamp-none">
         {t.cookie.description}{' '}
         <a
           href={`/${lang}/legal/cookie-policy`}
@@ -70,7 +70,7 @@ export function CookieConsentBanner({
             e.preventDefault();
             onNavigate(`/${lang}/legal/cookie-policy`);
           }}
-          className="text-[#F87171] underline underline-offset-2 hover:text-[#FAFAFA]"
+          className="inline-block py-1 -my-1 text-[#F87171] underline underline-offset-2 hover:text-[#FAFAFA]"
         >
           {t.cookie.policyLink}
         </a>
@@ -88,7 +88,7 @@ export function CookieConsentBanner({
               checked
               disabled
               aria-label={t.cookie.necessaryLabel}
-              className="mt-1 w-5 h-5 rounded accent-[#E43232]"
+              className="mt-1 w-6 h-6 rounded accent-[#E43232]"
             />
           </div>
 
@@ -101,7 +101,7 @@ export function CookieConsentBanner({
               type="checkbox"
               checked={analytics}
               onChange={(e) => setAnalytics(e.target.checked)}
-              className="mt-1 w-5 h-5 rounded border-[#303036] accent-[#E43232]"
+              className="mt-1 w-6 h-6 rounded border-[#303036] accent-[#E43232]"
             />
           </label>
 
@@ -114,7 +114,7 @@ export function CookieConsentBanner({
               type="checkbox"
               checked={marketing}
               onChange={(e) => setMarketing(e.target.checked)}
-              className="mt-1 w-5 h-5 rounded border-[#303036] accent-[#E43232]"
+              className="mt-1 w-6 h-6 rounded border-[#303036] accent-[#E43232]"
             />
           </label>
         </div>

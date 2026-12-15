@@ -1,5 +1,5 @@
 import React from 'react';
-import { pickLocalized } from '../lib/i18n';
+import { pickLocalized, shouldShowKicker } from '../lib/i18n';
 import { useUiDictionary } from '../lib/siteContentContext';
 import type { Course, Lang } from '../types';
 import { InstructorAvatar } from './CoursesSection';
@@ -28,10 +28,12 @@ export function TeachersSection({ lang, courses = [] }: { lang: Lang; courses?: 
   return (
     <section id="teachers" className="scroll-mt-20 py-14 sm:py-24 bg-[#0A0A0A] border-b border-[#242429]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
-            {t.teachers.kicker}
-          </p>
+        <div className="max-w-2xl mb-10 sm:mb-12">
+          {shouldShowKicker(t.teachers.kicker, t.teachers.title) && (
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
+              {t.teachers.kicker}
+            </p>
+          )}
           <h2
             className="text-2xl sm:text-4xl font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
             style={{ textWrap: 'balance' }}
@@ -48,9 +50,9 @@ export function TeachersSection({ lang, courses = [] }: { lang: Lang; courses?: 
             {courseMentors.map((mentor, idx) => (
               <ScrollReveal key={mentor.id} delay={idx * 50}>
                 <article
-                  className="glass-card rounded-xl p-6 text-center flex flex-col items-center hover:border-[#E43232]/40 transition-colors h-full"
+                  className="surface-card rounded-xl p-6 text-center flex flex-col items-center hover:border-[#E43232]/40 transition-colors h-full"
                 >
-                <div className="mb-4 rounded-full p-1 border border-[#303036] bg-[#131316] shadow-md">
+                <div className="mb-4 rounded-full p-1 border border-[#303036] bg-[#131316]">
                   <InstructorAvatar src={mentor.photoUrl} name={mentor.name} size={88} />
                 </div>
                 <h3 className="text-base sm:text-lg font-bold text-[#FAFAFA] break-words">
@@ -71,11 +73,11 @@ export function TeachersSection({ lang, courses = [] }: { lang: Lang; courses?: 
             {t.teachers.items.map((mentor, idx) => (
               <ScrollReveal key={mentor.name} delay={idx * 60}>
                 <article
-                  className="glass-card rounded-xl p-6 sm:p-8 text-center flex flex-col items-center hover:border-[#E43232]/40 transition-colors h-full"
+                  className="surface-card rounded-xl p-6 sm:p-8 text-center flex flex-col items-center hover:border-[#E43232]/40 transition-colors h-full"
                 >
                 <div
                   aria-hidden="true"
-                  className="w-24 h-24 rounded-full bg-[#252528] border-2 border-[#303036] flex items-center justify-center mb-5 shadow-md"
+                  className="w-24 h-24 rounded-full bg-[#252528] border border-[#303036] flex items-center justify-center mb-5"
                 >
                   <span className="text-xl font-bold tracking-wider text-[#FAFAFA]">
                     {mentor.initials}

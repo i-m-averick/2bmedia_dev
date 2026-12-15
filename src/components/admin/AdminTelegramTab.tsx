@@ -188,7 +188,7 @@ export function AdminTelegramTab({ token, currentUser }: { token: string; curren
               disabled={!isAdmin}
               checked={enabled}
               onChange={(e) => setEnabled(e.target.checked)}
-              className="w-5 h-5 rounded accent-[#E43232] shrink-0"
+              className="w-5 h-5 rounded accent-[#14161F] shrink-0"
             />
           </label>
 
@@ -269,7 +269,7 @@ export function AdminTelegramTab({ token, currentUser }: { token: string; curren
                   disabled={!isAdmin}
                   checked={channelEnabled}
                   onChange={(e) => setChannelEnabled(e.target.checked)}
-                  className="w-5 h-5 rounded accent-[#E43232] shrink-0"
+                  className="w-5 h-5 rounded accent-[#14161F] shrink-0"
                 />
               </label>
 
@@ -311,7 +311,7 @@ export function AdminTelegramTab({ token, currentUser }: { token: string; curren
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#14161F] hover:bg-[#2A2D38] disabled:opacity-60 rounded-lg transition-colors"
               >
                 {saving ? 'Сохранение…' : 'Сохранить настройки Telegram'}
               </button>

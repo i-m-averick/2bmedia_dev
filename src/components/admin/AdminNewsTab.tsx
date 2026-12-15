@@ -133,7 +133,7 @@ export function AdminNewsTab({ token }: { token: string }) {
   const currentSeoDesc = (editing?.[`seo_desc_${langTab}`] as string) || '';
 
   const renderActions = (a: NewsArticle) => (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-nowrap items-center justify-end gap-1.5">
       <button
         type="button"
         onClick={() => {
@@ -190,7 +190,7 @@ export function AdminNewsTab({ token }: { token: string }) {
             setErrorMessage(null);
             startNew();
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#14161F] rounded-lg"
         >
           <Plus className="w-4 h-4" />
           <span>Новая статья</span>
@@ -323,7 +323,7 @@ export function AdminNewsTab({ token }: { token: string }) {
           </div>
 
           <div className="flex items-center gap-3 pt-2">
-            <button type="submit" className="px-4 py-2 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg">
+            <button type="submit" className="px-4 py-2 text-sm font-semibold text-white bg-[#14161F] rounded-lg">
               Сохранить статью
             </button>
             <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm border border-[#D4D4CE] rounded-lg">
@@ -342,7 +342,7 @@ export function AdminNewsTab({ token }: { token: string }) {
                     <th className="py-3 px-4 w-28">Порядок</th>
                     <th className="py-3 px-4">Заголовок (RU / RO / EN)</th>
                     <th className="py-3 px-4 whitespace-nowrap">Slug / Статус / Дата</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Действия</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap w-48">Действия</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E2DC] text-sm">
@@ -355,7 +355,7 @@ export function AdminNewsTab({ token }: { token: string }) {
                         draggingId === a.id
                           ? 'opacity-50 bg-[#F8F8F6]'
                           : dragOverId === a.id
-                            ? 'bg-blue-50/70 outline outline-2 outline-[#1D4ED8]'
+                            ? 'bg-[#F1F1EE]/70 outline outline-2 outline-[#14161F]'
                             : 'hover:bg-[#F8F8F6]'
                       }`}
                     >
@@ -428,7 +428,7 @@ export function AdminNewsTab({ token }: { token: string }) {
                 data-news-id={a.id}
                 {...getDragProps(a.id)}
                 className={`bg-white border rounded-xl p-4 space-y-3 ${
-                  dragOverId === a.id ? 'border-[#1D4ED8] bg-blue-50/40' : 'border-[#E2E2DC]'
+                  dragOverId === a.id ? 'border-[#14161F] bg-[#F1F1EE]/60' : 'border-[#E2E2DC]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#F1F1EE]">

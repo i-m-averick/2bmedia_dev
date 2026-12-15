@@ -57,10 +57,10 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
       cur.ny += (tgt.ny - cur.ny) * 0.14;
 
       if (logoTiltRef.current) {
-        const rotateX = (-cur.ny * 22).toFixed(2);
-        const rotateY = (cur.nx * 22).toFixed(2);
-        const shiftX = (cur.nx * 14).toFixed(2);
-        const shiftY = (cur.ny * 14).toFixed(2);
+        const rotateX = (-cur.ny * 7).toFixed(2);
+        const rotateY = (cur.nx * 7).toFixed(2);
+        const shiftX = (cur.nx * 6).toFixed(2);
+        const shiftY = (cur.ny * 6).toFixed(2);
         logoTiltRef.current.style.transform = `perspective(620px) translate3d(${shiftX}px, ${shiftY}px, 0) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
       }
       rafId = window.requestAnimationFrame(tick);
@@ -113,10 +113,6 @@ export function Hero({ lang, onScrollToSection }: HeroProps) {
                 className="relative flex items-center justify-center will-change-transform"
                 aria-label="2B Media School"
               >
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-3 rounded-3xl bg-radial from-[#E43232]/25 via-transparent to-transparent blur-xl pointer-events-none"
-                />
                 <BrandSquareSvg size={96} />
               </div>
             </div>

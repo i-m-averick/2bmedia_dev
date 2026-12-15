@@ -339,7 +339,7 @@ export function AdminSeoTab({ token, currentUser }: { token: string; currentUser
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#14161F] hover:bg-[#2A2D38] disabled:opacity-60 rounded-lg transition-colors"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Сохранение…' : 'Сохранить SEO-настройки'}</span>

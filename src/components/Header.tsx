@@ -131,7 +131,7 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 bg-[#0A0A0A]/92 backdrop-blur-md border-b border-[#242429]">
+      <header className="sticky top-0 z-40 h-16 bg-[#0A0A0A]/95 border-b border-[#242429]">
         <div className="max-w-[1200px] mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
           <a
             href={homeHref}
@@ -351,7 +351,7 @@ export function Header({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={s.label}
-                      className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#303036] bg-[#252528] text-[#B0B0B5] hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
+                      className="inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#303036] bg-[#252528] text-[#B0B0B5] hover:text-[#FAFAFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E43232]"
                     >
                       <SocialIcon platform={s.id} />
                     </a>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { getHomePath, pickLocalized } from '../lib/i18n';
+import { getHomePath, pickLocalized, shouldShowKicker } from '../lib/i18n';
 import { useUiDictionary } from '../lib/siteContentContext';
 import { trackAnalyticsEvent } from '../lib/tracking';
 import { ScrollReveal } from './ScrollReveal';
@@ -20,10 +20,12 @@ export function FaqSection({ lang, faqs, onScrollToSection }: FaqSectionProps) {
     <section id="faq" className="scroll-mt-20 py-14 sm:py-24 bg-[#131316]/60 border-b border-[#242429]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <ScrollReveal>
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
-              {t.faq.kicker}
-            </p>
+          <div className="max-w-2xl mb-10 sm:mb-12">
+            {shouldShowKicker(t.faq.kicker, t.faq.title) && (
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
+                {t.faq.kicker}
+              </p>
+            )}
             <h2
               className="text-2xl sm:text-4xl font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
               style={{ textWrap: 'balance' }}
@@ -47,7 +49,7 @@ export function FaqSection({ lang, faqs, onScrollToSection }: FaqSectionProps) {
             return (
               <ScrollReveal key={faq.id} delay={idx * 50}>
                 <div
-                  className="glass-card rounded-xl overflow-hidden transition-colors"
+                  className="surface-card rounded-xl overflow-hidden transition-colors"
                 >
                   <h3>
                     <button

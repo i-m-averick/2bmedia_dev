@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Loader2, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { CountryIso2 } from 'react-international-phone';
-import { pickLocalized } from '../lib/i18n';
+import { pickLocalized, shouldShowKicker } from '../lib/i18n';
 import { useFormSettings, useUiDictionary } from '../lib/siteContentContext';
 import { captureInitialAttribution, trackAnalyticsEvent, trackLeadConversion } from '../lib/tracking';
 import type { Course, Lang } from '../types';
@@ -338,18 +338,24 @@ export function EnrollmentForm({
         <div className="relative mx-auto w-20 h-20 mb-5">
           {!reduceMotion && (
             <>
+              {/* Looping pulse rings emanating from the check */}
               <motion.span
-                initial={{ scale: 0.55, opacity: 0.9 }}
-                animate={{ scale: 1.8, opacity: 0 }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
+                animate={{ scale: [0.72, 1.65], opacity: [0.5, 0] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeOut' }}
                 className="absolute inset-0 rounded-full border-2 border-[#22C55E]"
                 aria-hidden="true"
               />
               <motion.span
-                initial={{ scale: 0.55, opacity: 0.7 }}
-                animate={{ scale: 1.45, opacity: 0 }}
-                transition={{ duration: 0.8, delay: 0.25, ease: 'easeOut' }}
+                animate={{ scale: [0.72, 1.65], opacity: [0.35, 0] }}
+                transition={{ duration: 2.6, delay: 1.3, repeat: Infinity, ease: 'easeOut' }}
                 className="absolute inset-0 rounded-full border border-[#22C55E]/70"
+                aria-hidden="true"
+              />
+              {/* Slowly rotating dashed orbit */}
+              <motion.span
+                animate={{ rotate: 360 }}
+                transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+                className="absolute -inset-4 rounded-full border border-dashed border-[#22C55E]/35"
                 aria-hidden="true"
               />
             </>
@@ -361,33 +367,52 @@ export function EnrollmentForm({
                 aria-hidden="true"
                 className="absolute left-1/2 top-1/2 w-1.5 h-1.5 -ml-0.5 -mt-0.5 rounded-full"
                 style={{ backgroundColor: p.color }}
-                initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
-                animate={{ x: p.x, y: p.y, opacity: [0, 1, 0], scale: [0.4, 1, 0.6] }}
-                transition={{ delay: p.delay, duration: 0.9, ease: 'easeOut' }}
+                animate={{
+                  x: [0, p.x * 0.45, 0],
+                  y: [0, p.y * 0.45, 0],
+                  opacity: [0.35, 0.95, 0.35],
+                  scale: [0.8, 1.15, 0.8],
+                }}
+                transition={{
+                  duration: 3.2,
+                  delay: idx * 0.38,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
               />
             ))}
-          <motion.svg
-            viewBox="0 0 52 52"
-            className="w-20 h-20"
-            aria-hidden="true"
-            initial={reduceMotion ? false : { scale: 0.7 }}
-            animate={{ scale: reduceMotion ? 1 : [0.7, 1.08, 1] }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            style={{ transformOrigin: 'center' }}
+          {/* Gentle breathing loop around the drawn-in check */}
+          <motion.div
+            animate={reduceMotion ? { scale: 1 } : { scale: [1, 1.04, 1] }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: 3, delay: 0.8, repeat: Infinity, ease: 'easeInOut' }
+            }
           >
-            <circle cx="26" cy="26" r="24" fill="#16A34A" />
-            <motion.path
-              d="M15 27l7.5 7.5L37 19"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={reduceMotion ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ delay: reduceMotion ? 0 : 0.25, duration: 0.45, ease: 'easeOut' }}
-            />
-          </motion.svg>
+            <motion.svg
+              viewBox="0 0 52 52"
+              className="w-20 h-20"
+              aria-hidden="true"
+              initial={reduceMotion ? false : { scale: 0.7 }}
+              animate={{ scale: reduceMotion ? 1 : [0.7, 1.08, 1] }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              style={{ transformOrigin: 'center' }}
+            >
+              <circle cx="26" cy="26" r="24" fill="#16A34A" />
+              <motion.path
+                d="M15 27l7.5 7.5L37 19"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={reduceMotion ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ delay: reduceMotion ? 0 : 0.25, duration: 0.45, ease: 'easeOut' }}
+              />
+            </motion.svg>
+          </motion.div>
         </div>
         <motion.h3
           initial={reduceMotion ? false : { opacity: 0, y: 6 }}
@@ -667,7 +692,7 @@ export function EnrollmentForm({
               }}
               aria-invalid={Boolean(errors.consent_privacy)}
               aria-describedby={errors.consent_privacy ? `${idPrefix}-consent-error` : undefined}
-              className="mt-0.5 w-5 h-5 rounded border-[#303036] accent-[#E43232] shrink-0"
+              className="mt-0.5 w-6 h-6 rounded border-[#303036] accent-[#E43232] shrink-0"
             />
             <span className="text-xs sm:text-sm text-[#B0B0B5] leading-snug">
               {t.enrollment.consentPrefix}{' '}
@@ -687,7 +712,7 @@ export function EnrollmentForm({
                     onBeforeNavigate?.();
                     onNavigate(`/${lang}/legal/privacy-policy`);
                   }}
-                  className="text-[#FAFAFA] underline underline-offset-2 hover:text-[#F87171]"
+                  className="inline-block py-1 -my-1 text-[#FAFAFA] underline underline-offset-2 hover:text-[#F87171]"
                 >
                   {t.enrollment.consentLinkText}
                 </a>
@@ -712,7 +737,7 @@ export function EnrollmentForm({
                 type="checkbox"
                 checked={subscribeMarketing}
                 onChange={(e) => setSubscribeMarketing(e.target.checked)}
-                className="mt-0.5 w-5 h-5 rounded border-[#303036] accent-[#E43232] shrink-0"
+                className="mt-0.5 w-6 h-6 rounded border-[#303036] accent-[#E43232] shrink-0"
               />
               <span className="text-xs sm:text-sm text-[#B0B0B5] leading-snug">
                 {t.enrollment.marketingLabel}
@@ -739,15 +764,6 @@ export function EnrollmentForm({
           whileTap={reduceMotion || submitting ? undefined : { scale: 0.985 }}
           className="w-full py-3 px-6 relative overflow-hidden inline-flex items-center justify-center gap-2.5 text-base font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
         >
-          {submitting && !reduceMotion && (
-            <motion.span aria-hidden="true" className="absolute inset-0 overflow-hidden" initial={false}>
-              <motion.span
-                className="absolute inset-y-0 w-1/3 -skew-x-12 bg-white/25"
-                animate={{ x: ['-140%', '380%'] }}
-                transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
-              />
-            </motion.span>
-          )}
           {submitting && <Loader2 className="w-5 h-5 animate-spin shrink-0 relative z-10" aria-hidden="true" />}
           <span className="relative z-10">{submitting ? t.enrollment.submittingBtn : t.enrollment.submitBtn}</span>
         </motion.button>
@@ -867,14 +883,18 @@ export function EnrollmentSection({
     <section id="enrollment" className="scroll-mt-20 py-14 sm:py-24 bg-[#131316]/60 border-b border-[#242429]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left sticky column: Title + illustrative preview above the form */}
-          <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-6 min-w-0">
+          {/* Left sticky column: section title only. The former decorative
+              preview card (stock/AI image with captions about itself) was
+              removed in the design audit; real imagery belongs in the CMS. */}
+          <div className="lg:col-span-6 lg:sticky lg:top-24 min-w-0">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
-                {t.enrollment.kicker}
-              </p>
+              {shouldShowKicker(t.enrollment.kicker, t.enrollment.title) && (
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-2">
+                  {t.enrollment.kicker}
+                </p>
+              )}
               <h2
-                className="text-2xl sm:text-4xl font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
+                className="text-2xl sm:text-[2.75rem] sm:leading-[1.05] font-bold tracking-tight text-[#FAFAFA] mb-3 break-words"
                 style={{ textWrap: 'balance' }}
               >
                 {t.enrollment.title}
@@ -883,40 +903,10 @@ export function EnrollmentSection({
                 {t.enrollment.subtitle}
               </p>
             </div>
-
-            <div className="glass-card rounded-xl p-5 space-y-5">
-              <div className="relative aspect-[16/9] rounded-lg overflow-hidden bg-[#0A0A0A] border border-[#242429]">
-                <img
-                  src="/src/assets/images/course_video_production_1796423037242.jpg"
-                  alt={t.enrollment.videoTitle}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-
-                <div className="absolute inset-x-4 bottom-4">
-                  <div className="text-[#FAFAFA]">
-                    <div className="text-xs text-[#D4D4D8] mb-0.5">{t.enrollment.videoBadge}</div>
-                    <div className="text-sm sm:text-base font-semibold">{t.enrollment.videoTitle}</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-1">
-                <p className="text-sm font-semibold text-[#FAFAFA]">
-                  {t.enrollment.studentsCount}
-                  <span className="font-normal text-[#B0B0B5]"> — {t.enrollment.studentsLabel}</span>
-                </p>
-              </div>
-              <p className="text-xs text-[#9CA3AF]">
-                {t.enrollment.aiAvatarDisclaimer}
-              </p>
-            </div>
           </div>
 
           {/* Right column: Anchor #form directly on the form card itself */}
-          <div id="form" className="scroll-mt-2 lg:col-span-6 w-full glass-card rounded-xl p-6 sm:p-8 shadow-2xl">
+          <div id="form" className="scroll-mt-2 lg:col-span-6 w-full surface-card rounded-xl p-6 sm:p-8">
             <EnrollmentForm
               lang={lang}
               courses={courses}

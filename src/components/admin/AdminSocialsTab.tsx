@@ -176,7 +176,7 @@ export function AdminSocialsTab({ token, currentUser }: { token: string; current
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] bg-[#E43232] hover:bg-[#F04444] disabled:opacity-60 rounded-lg transition-colors"
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#14161F] hover:bg-[#2A2D38] disabled:opacity-60 rounded-lg transition-colors"
               >
                 {saving ? 'Сохранение…' : 'Сохранить социальные ссылки'}
               </button>

@@ -119,9 +119,10 @@ export function AdminCoursesTab({ token }: { token: string }) {
 
   const currentSeoTitle = (editing?.[`seo_title_${langTab}`] as string) || '';
   const currentSeoDesc = (editing?.[`seo_desc_${langTab}`] as string) || '';
+  const hasAnyTeacher = courses.some((c) => c.teacher_name?.trim());
 
   const renderActions = (c: Course) => (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-nowrap items-center justify-end gap-1.5">
       <button
         type="button"
         onClick={() => {
@@ -224,7 +225,7 @@ export function AdminCoursesTab({ token }: { token: string }) {
               teacher_photo_url: '',
             });
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#14161F] rounded-lg"
         >
           <Plus className="w-4 h-4" />
           <span>Новый курс</span>
@@ -410,7 +411,7 @@ export function AdminCoursesTab({ token }: { token: string }) {
           </div>
 
           <div className="flex items-center gap-3">
-            <button type="submit" className="px-4 py-2 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg">
+            <button type="submit" className="px-4 py-2 text-sm font-semibold text-white bg-[#14161F] rounded-lg">
               Сохранить курс
             </button>
             <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm border border-[#D4D4CE] rounded-lg">
@@ -427,10 +428,10 @@ export function AdminCoursesTab({ token }: { token: string }) {
                 <thead>
                   <tr className="bg-[#F8F8F6] border-b border-[#E2E2DC] text-xs font-semibold text-[#4B505E]">
                     <th className="py-3 px-4 w-28">Порядок</th>
-                    <th className="py-3 px-4">Преподаватель</th>
+                    {hasAnyTeacher && <th className="py-3 px-4">Преподаватель</th>}
                     <th className="py-3 px-4">Название (RU / RO / EN)</th>
                     <th className="py-3 px-4 whitespace-nowrap">Slug / Статус</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Действия</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap w-48">Действия</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E2DC] text-sm">
@@ -443,7 +444,7 @@ export function AdminCoursesTab({ token }: { token: string }) {
                         draggingId === c.id
                           ? 'opacity-50 bg-[#F8F8F6]'
                           : dragOverId === c.id
-                            ? 'bg-blue-50/70 outline outline-2 outline-[#1D4ED8]'
+                            ? 'bg-[#F1F1EE]/70 outline outline-2 outline-[#14161F]'
                             : 'hover:bg-[#F8F8F6]'
                       }`}
                     >
@@ -478,20 +479,22 @@ export function AdminCoursesTab({ token }: { token: string }) {
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 align-top">
-                        <div className="flex items-center gap-2.5 min-w-[140px]">
-                          {c.teacher_photo_url && (
-                            <img
-                              src={c.teacher_photo_url}
-                              alt={c.teacher_name}
-                              className="w-9 h-9 rounded-full object-cover border border-[#D4D4CE] bg-[#18181D] shrink-0"
-                            />
-                          )}
-                          <span className="text-xs font-medium text-[#14161F] break-words">
-                            {c.teacher_name || '—'}
-                          </span>
-                        </div>
-                      </td>
+                      {hasAnyTeacher && (
+                        <td className="py-3 px-4 align-top">
+                          <div className="flex items-center gap-2.5 min-w-[140px]">
+                            {c.teacher_photo_url && (
+                              <img
+                                src={c.teacher_photo_url}
+                                alt={c.teacher_name}
+                                className="w-9 h-9 rounded-full object-cover border border-[#D4D4CE] bg-[#18181D] shrink-0"
+                              />
+                            )}
+                            <span className="text-xs font-medium text-[#14161F] break-words">
+                              {c.teacher_name || '—'}
+                            </span>
+                          </div>
+                        </td>
+                      )}
                       <td className="py-3 px-4 align-top min-w-[260px]">
                         <MultilangTitleCell ru={c.name_ru} ro={c.name_ro} en={c.name_en} />
                       </td>
@@ -525,7 +528,7 @@ export function AdminCoursesTab({ token }: { token: string }) {
                 data-course-id={c.id}
                 {...getDragProps(c.id)}
                 className={`bg-white border rounded-xl p-4 space-y-3 ${
-                  dragOverId === c.id ? 'border-[#1D4ED8] bg-blue-50/40' : 'border-[#E2E2DC]'
+                  dragOverId === c.id ? 'border-[#14161F] bg-[#F1F1EE]/60' : 'border-[#E2E2DC]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#F1F1EE]">

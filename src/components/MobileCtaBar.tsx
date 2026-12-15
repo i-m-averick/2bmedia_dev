@@ -12,6 +12,22 @@ interface MobileCtaBarProps {
 export function MobileCtaBar({ lang, onScrollToSection }: MobileCtaBarProps) {
   const t = useUiDictionary(lang);
   const [visible, setVisible] = useState(false);
+  const [formVisible, setFormVisible] = useState(false);
+
+  // Hide the bar while the enrollment form itself is on screen: one
+  // primary CTA at a time, and the bar must not cover submit/errors.
+  useEffect(() => {
+    const formEl = document.getElementById('form');
+    if (!formEl || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setFormVisible(entry.intersectionRatio >= 0.3),
+      { threshold: [0, 0.3] }
+    );
+    observer.observe(formEl);
+    return () => observer.disconnect();
+  }, []);
+
+  const shown = visible && !formVisible;
 
   useEffect(() => {
     const checkPastHero = () => {
@@ -42,15 +58,15 @@ export function MobileCtaBar({ lang, onScrollToSection }: MobileCtaBarProps) {
 
   return (
     <div
-      aria-hidden={!visible}
-      className={`fixed bottom-0 inset-x-0 z-30 sm:hidden border-t border-[#242429] bg-[#0A0A0A]/95 backdrop-blur pb-[env(safe-area-inset-bottom)] transition-all duration-200 ${
-        visible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
+      aria-hidden={!shown}
+      className={`fixed bottom-0 inset-x-0 z-30 sm:hidden border-t border-[#242429] bg-[#0A0A0A]/95 pb-[env(safe-area-inset-bottom)] transition-all duration-200 ${
+        shown ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
       }`}
     >
       <a
         href={`${getHomePath(lang)}#form`}
         onClick={handleClick}
-        tabIndex={visible ? 0 : -1}
+        tabIndex={shown ? 0 : -1}
         aria-label={t.nav.cta}
         className="flex min-h-[48px] w-full items-center justify-center bg-[#E43232] px-4 py-3 text-base font-semibold text-[#0A0A0A] hover:bg-[#F04444] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAFAFA]"
       >

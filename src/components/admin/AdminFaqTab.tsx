@@ -75,7 +75,7 @@ export function AdminFaqTab({ token }: { token: string }) {
   };
 
   const renderActions = (f: FaqItem) => (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-nowrap items-center justify-end gap-1.5">
       <button
         type="button"
         onClick={() => {
@@ -140,7 +140,7 @@ export function AdminFaqTab({ token }: { token: string }) {
               answer_ru: '',
             });
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-lg"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#14161F] rounded-lg"
         >
           <Plus className="w-4 h-4" />
           <span>Новый вопрос FAQ</span>
@@ -174,7 +174,7 @@ export function AdminFaqTab({ token }: { token: string }) {
           </div>
           {(['ru', 'ro', 'en'] as const).map((code) => (
             <div key={code} className="p-3 bg-[#F8F8F6] rounded-lg space-y-2">
-              <div className="text-xs font-bold uppercase text-[#1D4ED8]">{code}</div>
+              <div className="text-xs font-bold uppercase text-[#14161F]">{code}</div>
               <input
                 type="text"
                 required
@@ -194,7 +194,7 @@ export function AdminFaqTab({ token }: { token: string }) {
             </div>
           ))}
           <div className="flex items-center gap-3">
-            <button type="submit" className="px-4 py-2 text-sm font-semibold text-white bg-[#1D4ED8] rounded-lg">
+            <button type="submit" className="px-4 py-2 text-sm font-semibold text-white bg-[#14161F] rounded-lg">
               Сохранить FAQ
             </button>
             <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 text-sm border border-[#D4D4CE] rounded-lg">
@@ -213,7 +213,7 @@ export function AdminFaqTab({ token }: { token: string }) {
                     <th className="py-3 px-4 w-28">Порядок</th>
                     <th className="py-3 px-4">Вопрос (RU / RO / EN)</th>
                     <th className="py-3 px-4 whitespace-nowrap">Статус</th>
-                    <th className="py-3 px-4 text-right whitespace-nowrap">Действия</th>
+                    <th className="py-3 px-4 text-right whitespace-nowrap w-48">Действия</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E2DC] text-sm">
@@ -226,7 +226,7 @@ export function AdminFaqTab({ token }: { token: string }) {
                         draggingId === f.id
                           ? 'opacity-50 bg-[#F8F8F6]'
                           : dragOverId === f.id
-                            ? 'bg-blue-50/70 outline outline-2 outline-[#1D4ED8]'
+                            ? 'bg-[#F1F1EE]/70 outline outline-2 outline-[#14161F]'
                             : 'hover:bg-[#F8F8F6]'
                       }`}
                     >
@@ -293,7 +293,7 @@ export function AdminFaqTab({ token }: { token: string }) {
                 data-faq-id={f.id}
                 {...getDragProps(f.id)}
                 className={`bg-white border rounded-xl p-4 space-y-3 ${
-                  dragOverId === f.id ? 'border-[#1D4ED8] bg-blue-50/40' : 'border-[#E2E2DC]'
+                  dragOverId === f.id ? 'border-[#14161F] bg-[#F1F1EE]/60' : 'border-[#E2E2DC]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#F1F1EE]">
