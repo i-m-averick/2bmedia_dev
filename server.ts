@@ -2457,7 +2457,7 @@ function serveIndexWithSeo(req: Request, res: Response, indexPath: string) {
   // Inline the built stylesheet instead of serving it as a render-blocking
   // request (PageSpeed render-blocking audit). The CSS is immutable per
   // deploy (hashed filename), so it is cached in-process keyed by href.
-  const cssLink = html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/);
+  const cssLink = html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*\/?>/);
   if (cssLink) {
     const cssHref = cssLink[1];
     if (!cachedInlinedCss || cachedInlinedCss.href !== cssHref) {
