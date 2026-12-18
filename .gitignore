@@ -11,7 +11,4 @@ data/*.db-wal
 bun.lock
 *.log
 .DS_Store
-smm_tmp/
-smm_content/
-SMM_PLAN.txt
 .opencode-runner/
