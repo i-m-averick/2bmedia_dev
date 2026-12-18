@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2B Media School — Brand Book</title>
+<style>
+  @font-face {
+    font-family: 'Onest';
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2) format('woff2');
+  }
+  :root {
+    --black: #050505;
+    --white: #FFFFFF;
+    --brand-red: #E43232;
+    --accent-red: #D95151;
+    --canvas: #0A0A0A;
+    --surface: #131316;
+    --surface-alt: #1A1A1F;
+    --ink: #F5F5F7;
+    --ink-muted: #9A9AA5;
+    --ink-faint: #5C5C68;
+    --border: #24242B;
+    --font: 'Onest', system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--black);
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .bb-page {
+    width: 820px;
+    min-height: 1160px;
+    background: var(--canvas);
+    padding: 56px 64px;
+    position: relative;
+    page-break-after: always;
+    overflow: hidden;
+  }
+  .bb-page::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--brand-red) 0%, var(--accent-red) 50%, transparent 100%);
+  }
+  .page-num {
+    position: absolute;
+    bottom: 32px;
+    right: 64px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+  }
+  .page-label {
+    position: absolute;
+    bottom: 32px;
+    left: 64px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-faint);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--black);
+    min-height: 1160px;
+  }
+  .cover-emblem { width: 120px; height: 120px; margin-bottom: 48px; }
+  .cover-emblem svg { width: 100%; height: 100%; }
+  .cover h1 {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .cover h1 span { color: var(--brand-red); }
+  .cover-sub {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 48px;
+  }
+  .cover-meta {
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand-red);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .bb-page h2 {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .bb-page .lead {
+    font-size: 15px;
+    color: var(--ink-muted);
+    line-height: 1.65;
+    margin-bottom: 28px;
+    max-width: 640px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card-red {
+    background: var(--surface);
+    border: 1px solid rgba(228,50,50,0.3);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .card p, .card li { font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+  .card ul { list-style: none; padding: 0; }
+  .card li { margin-bottom: 6px; }
+  .card li::before { content: '· '; color: var(--brand-red); font-weight: 700; }
+  .swatch-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .swatch { width: 88px; }
+  .swatch-color { height: 56px; border-radius: 6px; border: 1px solid var(--border); }
+  .swatch-name { font-size: 11px; font-weight: 600; margin-top: 8px; color: var(--ink); }
+  .swatch-hex { font-size: 11px; color: var(--ink-faint); font-family: monospace; }
+  .type-sample { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .type-sample:last-child { border-bottom: none; }
+  .type-label { font-size: 10px; color: var(--ink-faint); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .type-text { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .emblem-display {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .emblem-display .emblem { width: 140px; height: 140px; }
+  .emblem-display .emblem svg { width: 100%; height: 100%; }
+  .dd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .dd-col h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
+  .dd-do h3 { color: #4ADE80; }
+  .dd-dont h3 { color: var(--brand-red); }
+  .dd-item {
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+    margin-bottom: 10px;
+    padding-left: 14px;
+    position: relative;
+  }
+  .dd-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .dd-do .dd-item::before { background: #4ADE80; }
+  .dd-dont .dd-item::before { background: var(--brand-red); }
+  .lockup-row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .lockup-square { width: 72px; height: 72px; }
+  .lockup-square svg { width: 100%; height: 100%; }
+  .lockup-word { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .lockup-word span { color: var(--brand-red); }
+  .motion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .motion-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .motion-card h4 { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+  .motion-card p { font-size: 12.5px; color: var(--ink-muted); line-height: 1.6; }
+  .motion-card code {
+    background: var(--black);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 11px;
+    color: var(--brand-red);
+    font-family: monospace;
+  }
+  .footer-strip {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--brand-red), var(--accent-red), transparent);
+  }
+  .icon-row { display: flex; gap: 12px; margin-bottom: 16px; }
+  .icon-tile {
+    width: 48px;
+    height: 48px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-tile svg { width: 24px; height: 24px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+  .fact-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .fact-row:last-child { border-bottom: none; }
+  .fact-key { color: var(--ink-faint); font-weight: 600; letter-spacing: 0.04em; }
+  .fact-val { color: var(--ink); font-weight: 500; }
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .photo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .photo-mock {
+    height: 80px;
+    background: linear-gradient(135deg, #111 0%, #1a1a1f 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .photo-card-body { padding: 14px 16px; }
+  .photo-card-body h4 { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .photo-card-body p { font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 — COVER -->
+<div class="bb-page cover">
+  <div class="cover-emblem">
+    <svg viewBox="0 0 1066 1066" xmlns="http://www.w3.org/2000/svg">
+      <defs><clipPath id="clip"><rect x="33.5" y="29.5" width="999" height="999" rx="118.5"/></clipPath></defs>
+      <g clip-path="url(#clip)">
+        <rect x="33.5" y="29.5" width="999" height="999" rx="118.5" fill="#0F0D0D"/>
+        <path d="M798 29H914C979.722 29 1033 82.2781 1033 148V281H858C824.863 281 798 254.137 798 221V29Z" fill="#D95151"/>
+        <path d="M339.199 248.092C321.659 250.502 300.455 258.575 284.224 269.178C273.36 276.287 257.392 292.071 248.884 303.879C234.224 324.723 224.538 352.195 224.538 373.401C224.538 379.667 225.192 386.655 225.847 388.824C229.643 400.391 241.423 411.958 252.549 414.97C281.083 422.802 305.167 406.054 308.439 376.052C309.879 363.039 312.89 355.207 319.565 346.894C328.728 335.327 341.686 328.579 357.916 326.892C388.545 323.76 419.566 351.352 419.697 381.956C419.697 389.306 415.509 404.126 411.058 412.199C403.597 425.814 393.126 436.417 323.492 501.12C279.12 542.327 273.099 548.111 255.297 566.787C235.795 587.27 228.596 597.873 225.062 611.007C222.313 621.248 222.313 642.695 225.062 653.178C232.391 681.011 256.083 704.265 286.188 713.664C303.727 718.965 311.973 719.327 407.262 718.845C486.452 718.483 497.316 718.242 505.955 716.314C541.819 708.483 571.924 687.638 586.453 660.528C591.819 650.648 597.186 634.502 598.495 624.622C599.149 620.646 599.542 594.379 599.542 566.184L599.673 514.976L648.103 514.615C702.684 514.253 710.407 514.856 724.412 521.001C748.235 531.363 761.324 552.087 761.324 579.438C761.324 598.235 753.994 613.055 738.156 626.55C723.234 639.201 724.151 639.081 674.019 639.442L630.432 639.804L629.778 643.057C624.935 666.07 611.322 695.349 599.149 709.326C595.484 713.423 592.474 717.037 592.474 717.399C592.474 717.76 619.568 718.001 652.684 718.001C721.14 718.001 723.758 717.76 747.187 709.085C791.167 692.698 825.853 655.588 839.466 610.043C842.607 599.681 843 595.945 843 581.246C843 566.184 842.607 562.811 838.942 550.521C827.424 510.639 803.602 480.878 771.141 465.937C766.821 463.889 763.025 462.081 762.764 461.841C762.502 461.72 764.465 458.346 766.952 454.491C784.099 428.344 790.251 408.825 790.251 381.715C790.251 342.074 775.329 309.421 745.617 283.998C721.271 263.033 687.501 249.418 654.647 247.369C619.568 245.08 582.133 258.695 555.17 283.396C536.452 300.746 525.196 319.181 518.913 343.158C517.866 347.014 517.211 389.788 516.688 481.842L515.902 614.983L513.023 619.923C508.572 627.514 504.384 631.61 496.661 635.466L489.724 639.081L401.503 639.442C323.623 639.683 313.021 639.563 310.272 637.876C305.952 635.345 306.345 631.008 311.319 625.586C313.675 623.055 340.9 597.391 371.922 568.594C470.876 476.661 472.315 475.215 485.797 450.394C507.394 410.994 509.75 372.799 492.865 333.037C471.007 281.227 417.341 246.405 360.403 247.008C352.288 247.128 342.864 247.61 339.199 248.092ZM674.019 330.386C683.836 334.483 695.747 345.086 700.328 353.641C711.454 374.606 708.705 399.909 693.522 417.621C690.511 420.995 685.538 425.453 682.527 427.381C672.187 434.007 666.035 434.851 631.479 434.851H600.327L599.542 431.718C599.018 429.911 599.018 414.368 599.411 397.017C600.196 360.991 600.982 357.256 610.013 345.93C616.558 337.736 624.673 332.194 634.752 328.7C644.961 325.326 663.81 326.049 674.019 330.386Z" fill="white"/>
+      </g>
+    </svg>
+  </div>
+  <h1>2B <span>Media School</span></h1>
+  <div class="cover-sub">Brand Book · For Designers</div>
+  <div class="cover-meta">Rubinden Group SRL · 2026 · v1.0</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 2 — BRAND IDENTITY -->
+<div class="bb-page">
+  <div class="kicker">01 · Brand Identity</div>
+  <h2>What 2B Media School is</h2>
+  <p class="lead">2B Media School is an online media-production school operating in Moldova, delivered by Rubinden Group SRL. The brand speaks to a dark, premium, studio-grade aesthetic — precise, restrained, and technical.</p>
+  <div class="divider"></div>
+  <div style="font-size:12px;font-weight:700;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px">Core Facts</div>
+  <div>
+    <div class="fact-row"><span class="fact-key">Brand Name</span><span class="fact-val">2B Media School</span></div>
+    <div class="fact-row"><span class="fact-key">Legal Entity</span><span class="fact-val">Rubinden Group SRL</span></div>
+    <div class="fact-row"><span class="fact-key">Region</span><span class="fact-val">Republic of Moldova</span></div>
+    <div class="fact-row"><span class="fact-key">Disciplines</span><span class="fact-val">Video production · SMM · Podcasting · Motion design</span></div>
+    <div class="fact-row"><span class="fact-key">Languages</span><span class="fact-val">RO (default) · EN · RU</span></div>
+    <div class="fact-row"><span class="fact-key">Delivery</span><span class="fact-val">Online</span></div>
+  </div>
+  <div class="divider"></div>
+  <div style="font-size:12px;font-weight:700;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px">Brand Tone</div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-label">Premium</div>
+      <p>Dark-first visual language. No stock imagery, no stock clichés. Studio-quality photography only.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Precise</div>
+      <p>Direct copy. No exclamation marks. No hype. No "guaranteed employment" language.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Restrained</div>
+      <p>One accent color. Minimal iconography. Generous negative space. Brand red appears sparingly.</p>
+    </div>
+  </div>
+  <div class="page-label">Brand Identity</div>
+  <div class="page-num">02</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 3 — LOGO & EMBLEM -->
+<div class="bb-page">
+  <div class="kicker">02 · Logo &amp; Emblem</div>
+  <h2>The 2B Mark</h2>
+  <p class="lead">The emblem is a 1:1 square tile (viewBox 0 0 1066 1066) with a near-black canvas, a red corner accent in the upper-right, and a white "2B MEDIA" wordmark set in custom paths.</p>
+  <div class="emblem-display" style="margin-bottom:24px">
+    <div class="emblem">
+      <svg viewBox="0 0 1066 1066" xmlns="http://www.w3.org/2000/svg">
+        <defs><clipPath id="clip2"><rect x="33.5" y="29.5" width="999" height="999" rx="118.5"/></clipPath></defs>
+        <g clip-path="url(#clip2)">
+          <rect x="33.5" y="29.5" width="999" height="999" rx="118.5" fill="#0F0D0D"/>
+          <path d="M798 29H914C979.722 29 1033 82.2781 1033 148V281H858C824.863 281 798 254.137 798 221V29Z" fill="#D95151"/>
+          <path d="M339.199 248.092C321.659 250.502 300.455 258.575 284.224 269.178C273.36 276.287 257.392 292.071 248.884 303.879C234.224 324.723 224.538 352.195 224.538 373.401C224.538 379.667 225.192 386.655 225.847 388.824C229.643 400.391 241.423 411.958 252.549 414.97C281.083 422.802 305.167 406.054 308.439 376.052C309.879 363.039 312.89 355.207 319.565 346.894C328.728 335.327 341.686 328.579 357.916 326.892C388.545 323.76 419.566 351.352 419.697 381.956C419.697 389.306 415.509 404.126 411.058 412.199C403.597 425.814 393.126 436.417 323.492 501.12C279.12 542.327 273.099 548.111 255.297 566.787C235.795 587.27 228.596 597.873 225.062 611.007C222.313 621.248 222.313 642.695 225.062 653.178C232.391 681.011 256.083 704.265 286.188 713.664C303.727 718.965 311.973 719.327 407.262 718.845C486.452 718.483 497.316 718.242 505.955 716.314C541.819 708.483 571.924 687.638 586.453 660.528C591.819 650.648 597.186 634.502 598.495 624.622C599.149 620.646 599.542 594.379 599.542 566.184L599.673 514.976L648.103 514.615C702.684 514.253 710.407 514.856 724.412 521.001C748.235 531.363 761.324 552.087 761.324 579.438C761.324 598.235 753.994 613.055 738.156 626.55C723.234 639.201 724.151 639.081 674.019 639.442L630.432 639.804L629.778 643.057C624.935 666.07 611.322 695.349 599.149 709.326C595.484 713.423 592.474 717.037 592.474 717.399C592.474 717.76 619.568 718.001 652.684 718.001C721.14 718.001 723.758 717.76 747.187 709.085C791.167 692.698 825.853 655.588 839.466 610.043C842.607 599.681 843 595.945 843 581.246C843 566.184 842.607 562.811 838.942 550.521C827.424 510.639 803.602 480.878 771.141 465.937C766.821 463.889 763.025 462.081 762.764 461.841C762.502 461.72 764.465 458.346 766.952 454.491C784.099 428.344 790.251 408.825 790.251 381.715C790.251 342.074 775.329 309.421 745.617 283.998C721.271 263.033 687.501 249.418 654.647 247.369C619.568 245.08 582.133 258.695 555.17 283.396C536.452 300.746 525.196 319.181 518.913 343.158C517.866 347.014 517.211 389.788 516.688 481.842L515.902 614.983L513.023 619.923C508.572 627.514 504.384 631.61 496.661 635.466L489.724 639.081L401.503 639.442C323.623 639.683 313.021 639.563 310.272 637.876C305.952 635.345 306.345 631.008 311.319 625.586C313.675 623.055 340.9 597.391 371.922 568.594C470.876 476.661 472.315 475.215 485.797 450.394C507.394 410.994 509.75 372.799 492.865 333.037C471.007 281.227 417.341 246.405 360.403 247.008C352.288 247.128 342.864 247.61 339.199 248.092ZM674.019 330.386C683.836 334.483 695.747 345.086 700.328 353.641C711.454 374.606 708.705 399.909 693.522 417.621C690.511 420.995 685.538 425.453 682.527 427.381C672.187 434.007 666.035 434.851 631.479 434.851H600.327L599.542 431.718C599.018 429.911 599.018 414.368 599.411 397.017C600.196 360.991 600.982 357.256 610.013 345.93C616.558 337.736 624.673 332.194 634.752 328.7C644.961 325.326 663.81 326.049 674.019 330.386Z" fill="white"/>
+        </g>
+      </svg>
+    </div>
+    <div style="font-size:11px;color:var(--ink-faint);letter-spacing:0.08em;text-transform:uppercase">Emblem · 1:1 Square · SVG Source</div>
+  </div>
+  <div class="lockup-row" style="margin-bottom:20px">
+    <div class="lockup-square">
+      <svg viewBox="0 0 1066 1066" xmlns="http://www.w3.org/2000/svg">
+        <defs><clipPath id="clip3"><rect x="33.5" y="29.5" width="999" height="999" rx="118.5"/></clipPath></defs>
+        <g clip-path="url(#clip3)">
+          <rect x="33.5" y="29.5" width="999" height="999" rx="118.5" fill="#0F0D0D"/>
+          <path d="M798 29H914C979.722 29 1033 82.2781 1033 148V281H858C824.863 281 798 254.137 798 221V29Z" fill="#D95151"/>
+          <path d="M339.199 248.092C321.659 250.502 300.455 258.575 284.224 269.178C273.36 276.287 257.392 292.071 248.884 303.879C234.224 324.723 224.538 352.195 224.538 373.401C224.538 379.667 225.192 386.655 225.847 388.824C229.643 400.391 241.423 411.958 252.549 414.97C281.083 422.802 305.167 406.054 308.439 376.052C309.879 363.039 312.89 355.207 319.565 346.894C328.728 335.327 341.686 328.579 357.916 326.892C388.545 323.76 419.566 351.352 419.697 381.956C419.697 389.306 415.509 404.126 411.058 412.199C403.597 425.814 393.126 436.417 323.492 501.12C279.12 542.327 273.099 548.111 255.297 566.787C235.795 587.27 228.596 597.873 225.062 611.007C222.313 621.248 222.313 642.695 225.062 653.178C232.391 681.011 256.083 704.265 286.188 713.664C303.727 718.965 311.973 719.327 407.262 718.845C486.452 718.483 497.316 718.242 505.955 716.314C541.819 708.483 571.924 687.638 586.453 660.528C591.819 650.648 597.186 634.502 598.495 624.622C599.149 620.646 599.542 594.379 599.542 566.184L599.673 514.976L648.103 514.615C702.684 514.253 710.407 514.856 724.412 521.001C748.235 531.363 761.324 552.087 761.324 579.438C761.324 598.235 753.994 613.055 738.156 626.55C723.234 639.201 724.151 639.081 674.019 639.442L630.432 639.804L629.778 643.057C624.935 666.07 611.322 695.349 599.149 709.326C595.484 713.423 592.474 717.037 592.474 717.399C592.474 717.76 619.568 718.001 652.684 718.001C721.14 718.001 723.758 717.76 747.187 709.085C791.167 692.698 825.853 655.588 839.466 610.043C842.607 599.681 843 595.945 843 581.246C843 566.184 842.607 562.811 838.942 550.521C827.424 510.639 803.602 480.878 771.141 465.937C766.821 463.889 763.025 462.081 762.764 461.841C762.502 461.72 764.465 458.346 766.952 454.491C784.099 428.344 790.251 408.825 790.251 381.715C790.251 342.074 775.329 309.421 745.617 283.998C721.271 263.033 687.501 249.418 654.647 247.369C619.568 245.08 582.133 258.695 555.17 283.396C536.452 300.746 525.196 319.181 518.913 343.158C517.866 347.014 517.211 389.788 516.688 481.842L515.902 614.983L513.023 619.923C508.572 627.514 504.384 631.61 496.661 635.466L489.724 639.081L401.503 639.442C323.623 639.683 313.021 639.563 310.272 637.876C305.952 635.345 306.345 631.008 311.319 625.586C313.675 623.055 340.9 597.391 371.922 568.594C470.876 476.661 472.315 475.215 485.797 450.394C507.394 410.994 509.75 372.799 492.865 333.037C471.007 281.227 417.341 246.405 360.403 247.008C352.288 247.128 342.864 247.61 339.199 248.092ZM674.019 330.386C683.836 334.483 695.747 345.086 700.328 353.641C711.454 374.606 708.705 399.909 693.522 417.621C690.511 420.995 685.538 425.453 682.527 427.381C672.187 434.007 666.035 434.851 631.479 434.851H600.327L599.542 431.718C599.018 429.911 599.018 414.368 599.411 397.017C600.196 360.991 600.982 357.256 610.013 345.93C616.558 337.736 624.673 332.194 634.752 328.7C644.961 325.326 663.81 326.049 674.019 330.386Z" fill="white"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div class="lockup-word">2B <span>Media</span></div>
+      <div style="font-size:11px;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase;margin-top:6px">Horizontal Lockup</div>
+    </div>
+  </div>
+  <div class="dd-grid">
+    <div class="dd-col dd-do">
+      <h3>Do</h3>
+      <div class="dd-item">Use the SVG source — never rasterise or retrace</div>
+      <div class="dd-item">Maintain the 1:1 aspect ratio at all sizes</div>
+      <div class="dd-item">Minimum clear space: 25% of emblem width on all sides</div>
+      <div class="dd-item">On dark backgrounds, use the white "2B MEDIA" wordmark</div>
+      <div class="dd-item">Corner accent color: #D95151 (brand red variant)</div>
+    </div>
+    <div class="dd-col dd-dont">
+      <h3>Don't</h3>
+      <div class="dd-item">Do not stretch, skew, or rotate the emblem</div>
+      <div class="dd-item">Do not place on light backgrounds without a dark tile</div>
+      <div class="dd-item">Do not add drop shadows or gradients to the emblem</div>
+      <div class="dd-item">Do not change the corner accent to any other color</div>
+      <div class="dd-item">Do not add outlines, borders, or frames around the emblem</div>
+    </div>
+  </div>
+  <div class="page-label">Logo &amp; Emblem</div>
+  <div class="page-num">03</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 4 — COLOR SYSTEM -->
+<div class="bb-page">
+  <div class="kicker">03 · Color System</div>
+  <h2>Dark-First Palette</h2>
+  <p class="lead">The palette is built around a near-black canvas. One accent red appears sparingly — CTA elements, the emblem corner, and key highlights only.</p>
+  <div class="swatch-row">
+    <div class="swatch"><div class="swatch-color" style="background:#0A0A0A"></div><div class="swatch-name">Canvas</div><div class="swatch-hex">#0A0A0A</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#131316"></div><div class="swatch-name">Surface</div><div class="swatch-hex">#131316</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#1A1A1F"></div><div class="swatch-name">Surface Alt</div><div class="swatch-hex">#1A1A1F</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#E43232"></div><div class="swatch-name">Brand Red</div><div class="swatch-hex">#E43232</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#F04444"></div><div class="swatch-name">Red Hover</div><div class="swatch-hex">#F04444</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#F87171"></div><div class="swatch-name">Red Soft</div><div class="swatch-hex">#F87171</div></div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch"><div class="swatch-color" style="background:#F5F5F7;border:1px solid var(--border)"></div><div class="swatch-name">Ink</div><div class="swatch-hex">#F5F5F7</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#9A9AA5;border:1px solid var(--border)"></div><div class="swatch-name">Ink Muted</div><div class="swatch-hex">#9A9AA5</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#5C5C68;border:1px solid var(--border)"></div><div class="swatch-name">Ink Faint</div><div class="swatch-hex">#5C5C68</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#24242B;border:1px solid #3a3a42"></div><div class="swatch-name">Border</div><div class="swatch-hex">#24242B</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#0F0D0D"></div><div class="swatch-name">Emblem Tile</div><div class="swatch-hex">#0F0D0D</div></div>
+    <div class="swatch"><div class="swatch-color" style="background:#D95151"></div><div class="swatch-name">Accent Red</div><div class="swatch-hex">#D95151</div></div>
+  </div>
+  <div class="divider"></div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-label">Usage Rules</div>
+    <ul>
+      <li>Brand red (#E43232) — CTA buttons, active states, emblem corner accent only</li>
+      <li>Red hover state — #F04444 (lighter on hover)</li>
+      <li>Soft red (#F87171) — secondary red elements, glow effects, subtle tints</li>
+      <li>Canvas #0A0A0A — page background. Never use pure black #000000</li>
+      <li>Surface #131316 — card backgrounds, panels, form containers</li>
+      <li>Never use brand red as a background for text — contrast ratio too low</li>
+      <li>Emblem tile #0F0D0D — slightly warmer than canvas, only inside the logo SVG</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-label">Radial Glow (Hero / Feature Cards)</div>
+    <p style="font-family:monospace;font-size:12px;color:var(--ink-muted);line-height:1.8">
+      background: radial-gradient(ellipse 60% 45% at 50% 35%,<br>
+      &nbsp;&nbsp;rgba(228,50,50, 0.14), transparent 70%)
+    </p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-faint)">Maximum opacity 0.14. Position: upper-center of card. No other glow intensities.</p>
+  </div>
+  <div class="page-label">Color System</div>
+  <div class="page-num">04</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 5 — TYPOGRAPHY -->
+<div class="bb-page">
+  <div class="kicker">04 · Typography</div>
+  <h2>Onest Variable</h2>
+  <p class="lead">The typeface is Onest — a geometric sans-serif with a modern, precise feel. The site uses the variable font (100–900 weight range) with self-hosted woff2 subsets.</p>
+  <div class="divider"></div>
+  <div class="type-sample">
+    <div class="type-label">Hero / Display · 800 · -0.03em tracking</div>
+    <div class="type-text" style="font-size:48px;font-weight:800;letter-spacing:-0.03em">2B Media School</div>
+  </div>
+  <div class="type-sample">
+    <div class="type-label">Section Heading · 700 · 36px</div>
+    <div class="type-text" style="font-size:36px;font-weight:700;letter-spacing:-0.02em">Video Production &amp; Directing</div>
+  </div>
+  <div class="type-sample">
+    <div class="type-label">Card Title · 700 · 20px</div>
+    <div class="type-text" style="font-size:20px;font-weight:700;letter-spacing:-0.01em">Applied Learning in Media Production</div>
+  </div>
+  <div class="type-sample">
+    <div class="type-label">Body · 400 · 15px · 1.65 line-height</div>
+    <div style="font-size:15px;font-weight:400;color:var(--ink-muted);line-height:1.65">Programmes combine short briefings with practical activities in video, audio and digital production. No prior experience required.</div>
+  </div>
+  <div class="type-sample">
+    <div class="type-label">Kicker / Label · 11px · 700 · 0.16em tracking · UPPERCASE · Brand Red</div>
+    <div style="font-size:11px;font-weight:700;color:var(--brand-red);letter-spacing:0.16em;text-transform:uppercase">Brand Identity</div>
+  </div>
+  <div class="type-sample">
+    <div class="type-label">Meta / Caption · 11px · 600 · 0.08em tracking · Muted</div>
+    <div style="font-size:11px;font-weight:600;color:var(--ink-faint);letter-spacing:0.08em">Rubinden Group SRL · 2026</div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Font Stack</div>
+      <p style="font-family:monospace;font-size:13px;color:var(--ink-muted);line-height:1.8">'Onest', system-ui, sans-serif</p>
+      <p style="margin-top:8px;font-size:12px;color:var(--ink-faint)">Variable font, weights 100–900. Self-hosted via @fontsource-variable/onest.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Key Rules</div>
+      <ul>
+        <li>Headlines: tight tracking (-0.01em to -0.03em)</li>
+        <li>Body copy: -0.01em or 0</li>
+        <li>Kickers/labels: positive tracking 0.08–0.16em</li>
+        <li>Never use italics — Onest has no italic style</li>
+        <li>Monospace for code/hex values only</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-label">Typography</div>
+  <div class="page-num">05</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 6 — MOTION & INTERACTION -->
+<div class="bb-page">
+  <div class="kicker">05 · Motion &amp; Interaction</div>
+  <h2>Movement Language</h2>
+  <p class="lead">Motion is restrained and purposeful. The site uses a single easing curve for all transitions and respects prefers-reduced-motion at every level.</p>
+  <div class="divider"></div>
+  <div class="motion-grid" style="margin-bottom:20px">
+    <div class="motion-card">
+      <h4>Global Easing</h4>
+      <p><code>cubic-bezier(0.16, 1, 0.3, 1)</code><br>All transitions use this single curve. Duration: 0.6s for card reveals, 0.2s for hover states.</p>
+    </div>
+    <div class="motion-card">
+      <h4>Card Reveal</h4>
+      <p>TranslateY(10px) + opacity 0→1 over 0.6s. Staggered by 80ms per card in a grid. No scale or rotation.</p>
+    </div>
+    <div class="motion-card">
+      <h4>Hero 3D Tilt</h4>
+      <p>The hero emblem responds to cursor with a ±7° 3D tilt (rotateX/rotateY). No other 3D effects on the site.</p>
+    </div>
+    <div class="motion-card">
+      <h4>Success Animation</h4>
+      <p>Form submission: green checkmark (#10B981) draws in 0.5s with a ring pulse + particle flash. No confetti.</p>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Accessibility</div>
+      <ul>
+        <li>All motion wrapped in @media (prefers-reduced-motion: no-preference)</li>
+        <li>Fallback: instant state change, no animation</li>
+        <li>No flashing content above 3×/second threshold</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label">Video / Social Content</div>
+      <ul>
+        <li>Smooth fades and gentle pans — no shake or glitch effects</li>
+        <li>Red brand accent appears once per video, on the CTA frame only</li>
+        <li>Subtitles: Onest, white on dark bottom strip</li>
+        <li>Respect reduced-motion settings in all exported videos</li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-label">Motion</div>
+  <div class="page-num">06</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 7 — PHOTOGRAPHY & ICONOGRAPHY -->
+<div class="bb-page">
+  <div class="kicker">06 · Photography &amp; Icons</div>
+  <h2>Visual Assets</h2>
+  <p class="lead">Imagery follows a dark studio aesthetic. Icons use the Lucide system — white, 2px stroke, 24×24 grid.</p>
+  <div class="divider"></div>
+  <div style="font-size:12px;font-weight:700;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px">Photography Direction</div>
+  <div class="photo-grid" style="margin-bottom:20px">
+    <div class="photo-card">
+      <div class="photo-mock">Dark Studio · Side Light</div>
+      <div class="photo-card-body"><h4>Setting</h4><p>Dark studio environment, shallow depth of field, dramatic side lighting. No bright or flat-lit shots.</p></div>
+    </div>
+    <div class="photo-card">
+      <div class="photo-mock">Cinema Camera Close-up</div>
+      <div class="photo-card-body"><h4>Subject</h4><p>Cinema cameras, microphones, editing monitors, LED panels — equipment in use, not staged product shots.</p></div>
+    </div>
+    <div class="photo-card">
+      <div class="photo-mock">Natural Light · No Retouch</div>
+      <div class="photo-card-body"><h4>People</h4><p>Natural lighting, no glossy retouching. Candid over posed. No stock "team handshake" clichés.</p></div>
+    </div>
+    <div class="photo-card">
+      <div class="photo-mock">Overlay Treatment</div>
+      <div class="photo-card-body"><h4>On-Page Use</h4><p>Images at 40–55% opacity with a dark gradient overlay. Text on top in white Onest 700–800.</p></div>
+    </div>
+  </div>
+  <div style="font-size:12px;font-weight:700;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px">Iconography</div>
+  <div class="icon-row" style="margin-bottom:12px">
+    <div class="icon-tile"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></div>
+    <div class="icon-tile"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+    <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></div>
+    <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M12 3v3M18.4 5.6l-2.1 2.1M21 12h-3M5.6 5.6l2.1 2.1M3 12h3"/><circle cx="12" cy="14" r="4"/></svg></div>
+    <div class="icon-tile"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div>
+  </div>
+  <div style="font-size:12px;color:var(--ink-muted);line-height:1.6">
+    Lucide icons · 2px stroke · 24×24 grid · white (#F5F5F7) on dark surfaces<br>
+    Red (#E43232) icons only for CTA-adjacent icons. All other icons remain white.
+  </div>
+  <div class="page-label">Photography &amp; Icons</div>
+  <div class="page-num">07</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 8 — VOICE, USAGE & CHEAT SHEET -->
+<div class="bb-page">
+  <div class="kicker">07 · Voice &amp; Usage</div>
+  <h2>Copy Rules &amp; Quick Reference</h2>
+  <p class="lead">Brand voice is direct and factual. No hype, no exclamation marks, no invented promises. This cheat sheet fixes the style for AI-assisted content generation.</p>
+  <div class="divider"></div>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-label" style="color:#4ADE80">We Say</div>
+      <p style="font-size:13px;color:var(--ink-muted);line-height:1.7">
+        "Video production, sound, and digital storytelling."<br>
+        "No spam. Only schedule updates and application details."<br>
+        "Participation terms are confirmed individually after submission."
+      </p>
+    </div>
+    <div class="card-red">
+      <div class="card-label" style="color:var(--brand-red)">We Never Say</div>
+      <p style="font-size:13px;color:var(--ink-muted);line-height:1.7">
+        Prices, discounts, "act now" urgency<br>
+        Exclamation marks and emoji-shouting<br>
+        "Guaranteed employment" or unverified claims<br>
+        Unexplained jargon without context
+      </p>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-label">AI Generation Prompt Block</div>
+    <div style="font-size:12.5px;color:var(--ink-muted);line-height:1.75;background:var(--black);border:1px solid var(--border);border-radius:8px;padding:14px 16px">
+      Visual style of 2B Media School: dark cinematic media-production school, near-black canvas #0A0A0A, card surfaces #131316, single brand-red accent #E43232 only, soft red radial glow max 14%, typography Onest geometric sans-serif bold tight headlines, white #F5F5F7 text, muted #9A9AA5 secondary. Rounded-square 2B logo (white "2B" + red corner, 1:1) top-left when logo is needed. Photography: dark studio, cinema camera, microphone, editing monitors, dramatic side light, shallow depth of field, no stock clichés. No prices, no discounts, no exclamation-heavy hype copy. Clean, professional, calm.
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Colors &amp; Type</div>
+      <ul>
+        <li>Canvas #0A0A0A · Surface #131316 · Subtle #1A1A1F</li>
+        <li>Red #E43232 · Hover #F04444 · Soft red #F87171</li>
+        <li>Onest 800 hero · 700/36px sections · 700/20px cards</li>
+        <li>Kicker: 11px, caps, 0.16em tracking, #E43232</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label">Formats &amp; Rules</div>
+      <ul>
+        <li>Emblem: strictly 1:1, clear space 25% of width</li>
+        <li>Instagram 1080×1350 · Story/TikTok 1080×1920 · YT 1280×720</li>
+        <li>Red accent appears once per frame — CTA only</li>
+        <li>No prices, no discounts, no countdown timers</li>
+      </ul>
+    </div>
+  </div>
+  <div style="display:flex;gap:16px;align-items:center;margin-top:24px;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:10px">
+    <div style="width:48px;height:48px;flex-shrink:0">
+      <svg viewBox="0 0 1066 1066" xmlns="http://www.w3.org/2000/svg">
+        <defs><clipPath id="clip8"><rect x="33.5" y="29.5" width="999" height="999" rx="118.5"/></clipPath></defs>
+        <g clip-path="url(#clip8)">
+          <rect x="33.5" y="29.5" width="999" height="999" rx="118.5" fill="#0F0D0D"/>
+          <path d="M798 29H914C979.722 29 1033 82.2781 1033 148V281H858C824.863 281 798 254.137 798 221V29Z" fill="#D95151"/>
+          <path d="M339.199 248.092C321.659 250.502 300.455 258.575 284.224 269.178C273.36 276.287 257.392 292.071 248.884 303.879C234.224 324.723 224.538 352.195 224.538 373.401C224.538 379.667 225.192 386.655 225.847 388.824C229.643 400.391 241.423 411.958 252.549 414.97C281.083 422.802 305.167 406.054 308.439 376.052C309.879 363.039 312.89 355.207 319.565 346.894C328.728 335.327 341.686 328.579 357.916 326.892C388.545 323.76 419.566 351.352 419.697 381.956C419.697 389.306 415.509 404.126 411.058 412.199C403.597 425.814 393.126 436.417 323.492 501.12C279.12 542.327 273.099 548.111 255.297 566.787C235.795 587.27 228.596 597.873 225.062 611.007C222.313 621.248 222.313 642.695 225.062 653.178C232.391 681.011 256.083 704.265 286.188 713.664C303.727 718.965 311.973 719.327 407.262 718.845C486.452 718.483 497.316 718.242 505.955 716.314C541.819 708.483 571.924 687.638 586.453 660.528C591.819 650.648 597.186 634.502 598.495 624.622C599.149 620.646 599.542 594.379 599.542 566.184L599.673 514.976L648.103 514.615C702.684 514.253 710.407 514.856 724.412 521.001C748.235 531.363 761.324 552.087 761.324 579.438C761.324 598.235 753.994 613.055 738.156 626.55C723.234 639.201 724.151 639.081 674.019 639.442L630.432 639.804L629.778 643.057C624.935 666.07 611.322 695.349 599.149 709.326C595.484 713.423 592.474 717.037 592.474 717.399C592.474 717.76 619.568 718.001 652.684 718.001C721.14 718.001 723.758 717.76 747.187 709.085C791.167 692.698 825.853 655.588 839.466 610.043C842.607 599.681 843 595.945 843 581.246C843 566.184 842.607 562.811 838.942 550.521C827.424 510.639 803.602 480.878 771.141 465.937C766.821 463.889 763.025 462.081 762.764 461.841C762.502 461.72 764.465 458.346 766.952 454.491C784.099 428.344 790.251 408.825 790.251 381.715C790.251 342.074 775.329 309.421 745.617 283.998C721.271 263.033 687.501 249.418 654.647 247.369C619.568 245.08 582.133 258.695 555.17 283.396C536.452 300.746 525.196 319.181 518.913 343.158C517.866 347.014 517.211 389.788 516.688 481.842L515.902 614.983L513.023 619.923C508.572 627.514 504.384 631.61 496.661 635.466L489.724 639.081L401.503 639.442C323.623 639.683 313.021 639.563 310.272 637.876C305.952 635.345 306.345 631.008 311.319 625.586C313.675 623.055 340.9 597.391 371.922 568.594C470.876 476.661 472.315 475.215 485.797 450.394C507.394 410.994 509.75 372.799 492.865 333.037C471.007 281.227 417.341 246.405 360.403 247.008C352.288 247.128 342.864 247.61 339.199 248.092ZM674.019 330.386C683.836 334.483 695.747 345.086 700.328 353.641C711.454 374.606 708.705 399.909 693.522 417.621C690.511 420.995 685.538 425.453 682.527 427.381C672.187 434.007 666.035 434.851 631.479 434.851H600.327L599.542 431.718C599.018 429.911 599.018 414.368 599.411 397.017C600.196 360.991 600.982 357.256 610.013 345.93C616.558 337.736 624.673 332.194 634.752 328.7C644.961 325.326 663.81 326.049 674.019 330.386Z" fill="white"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:15px">2B Media School</div>
+      <div style="font-size:12px;color:var(--ink-faint);margin-top:4px">Rubinden Group SRL · Republic of Moldova · 2026</div>
+    </div>
+  </div>
+  <div class="page-label">Voice &amp; Usage</div>
+  <div class="page-num">08</div>
+  <div class="footer-strip"></div>
+</div>
+
+<!-- PAGE 9 — BACK COVER -->
+<div class="bb-page cover">
+  <div class="cover-emblem">
+    <svg viewBox="0 0 1066 1066" xmlns="http://www.w3.org/2000/svg">
+      <defs><clipPath id="clip9"><rect x="33.5" y="29.5" width="999" height="999" rx="118.5"/></clipPath></defs>
+      <g clip-path="url(#clip9)">
+        <rect x="33.5" y="29.5" width="999" height="999" rx="118.5" fill="#0F0D0D"/>
+        <path d="M798 29H914C979.722 29 1033 82.2781 1033 148V281H858C824.863 281 798 254.137 798 221V29Z" fill="#D95151"/>
+        <path d="M339.199 248.092C321.659 250.502 300.455 258.575 284.224 269.178C273.36 276.287 257.392 292.071 248.884 303.879C234.224 324.723 224.538 352.195 224.538 373.401C224.538 379.667 225.192 386.655 225.847 388.824C229.643 400.391 241.423 411.958 252.549 414.97C281.083 422.802 305.167 406.054 308.439 376.052C309.879 363.039 312.89 355.207 319.565 346.894C328.728 335.327 341.686 328.579 357.916 326.892C388.545 323.76 419.566 351.352 419.697 381.956C419.697 389.306 415.509 404.126 411.058 412.199C403.597 425.814 393.126 436.417 323.492 501.12C279.12 542.327 273.099 548.111 255.297 566.787C235.795 587.27 228.596 597.873 225.062 611.007C222.313 621.248 222.313 642.695 225.062 653.178C232.391 681.011 256.083 704.265 286.188 713.664C303.727 718.965 311.973 719.327 407.262 718.845C486.452 718.483 497.316 718.242 505.955 716.314C541.819 708.483 571.924 687.638 586.453 660.528C591.819 650.648 597.186 634.502 598.495 624.622C599.149 620.646 599.542 594.379 599.542 566.184L599.673 514.976L648.103 514.615C702.684 514.253 710.407 514.856 724.412 521.001C748.235 531.363 761.324 552.087 761.324 579.438C761.324 598.235 753.994 613.055 738.156 626.55C723.234 639.201 724.151 639.081 674.019 639.442L630.432 639.804L629.778 643.057C624.935 666.07 611.322 695.349 599.149 709.326C595.484 713.423 592.474 717.037 592.474 717.399C592.474 717.76 619.568 718.001 652.684 718.001C721.14 718.001 723.758 717.76 747.187 709.085C791.167 692.698 825.853 655.588 839.466 610.043C842.607 599.681 843 595.945 843 581.246C843 566.184 842.607 562.811 838.942 550.521C827.424 510.639 803.602 480.878 771.141 465.937C766.821 463.889 763.025 462.081 762.764 461.841C762.502 461.72 764.465 458.346 766.952 454.491C784.099 428.344 790.251 408.825 790.251 381.715C790.251 342.074 775.329 309.421 745.617 283.998C721.271 263.033 687.501 249.418 654.647 247.369C619.568 245.08 582.133 258.695 555.17 283.396C536.452 300.746 525.196 319.181 518.913 343.158C517.866 347.014 517.211 389.788 516.688 481.842L515.902 614.983L513.023 619.923C508.572 627.514 504.384 631.61 496.661 635.466L489.724 639.081L401.503 639.442C323.623 639.683 313.021 639.563 310.272 637.876C305.952 635.345 306.345 631.008 311.319 625.586C313.675 623.055 340.9 597.391 371.922 568.594C470.876 476.661 472.315 475.215 485.797 450.394C507.394 410.994 509.75 372.799 492.865 333.037C471.007 281.227 417.341 246.405 360.403 247.008C352.288 247.128 342.864 247.61 339.199 248.092ZM674.019 330.386C683.836 334.483 695.747 345.086 700.328 353.641C711.454 374.606 708.705 399.909 693.522 417.621C690.511 420.995 685.538 425.453 682.527 427.381C672.187 434.007 666.035 434.851 631.479 434.851H600.327L599.542 431.718C599.018 429.911 599.018 414.368 599.411 397.017C600.196 360.991 600.982 357.256 610.013 345.93C616.558 337.736 624.673 332.194 634.752 328.7C644.961 325.326 663.81 326.049 674.019 330.386Z" fill="white"/>
+      </g>
+    </svg>
+  </div>
+  <div class="cover-sub">Rubinden Group SRL</div>
+  <div class="cover-meta">Republic of Moldova · 2026</div>
+  <div class="footer-strip"></div>
+</div>
+
+</body>
+</html>
