@@ -10,3 +10,35 @@
         output file /var/log/caddy/access.log
     }
 }
+
+# OmniRoute admin/API (Docker on host, loopback ports). DNS A record required:
+# omniroute.{$DOMAIN} -> server IP. Basic auth hash is Caddy bcrypt of the
+# access password (plaintext lives only in ~/omniroute/access.txt on server, 600).
+omniroute.{$DOMAIN:2bmediaschool.com} {
+    basic_auth {
+        rubinden $2a$14$EqhtOd29ZNgIJedUiUkKkOT3oSDG5/9/A9ZNjORcKwIGfky4XehQ.
+    }
+    reverse_proxy host.docker.internal:20128 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    log {
+        output file /var/log/caddy/access.log
+    }
+}
+
+# OpenCode managed service on host loopback 49374 (password auth inside OpenCode,
+# Basic user "opencode"). DNS A record required: opencode.{$DOMAIN} -> server IP.
+opencode.{$DOMAIN:2bmediaschool.com} {
+    reverse_proxy host.docker.internal:49374 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    log {
+        output file /var/log/caddy/access.log
+    }
+}
