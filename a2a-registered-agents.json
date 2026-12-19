@@ -1,0 +1,80 @@
+{
+  "version": "1.0",
+  "registered": "2026-12-19",
+  "description": "A2A protocol agents registered with the 2BMedia orchestrator for task delegation",
+  "agents": [
+    {
+      "name": "OmniRoute AI Gateway",
+      "url": "http://localhost:20128/a2a",
+      "wellKnownUrl": "http://localhost:20128/.well-known/agent.json",
+      "version": "3.8.55",
+      "capabilities": {
+        "streaming": true,
+        "pushNotifications": false
+      },
+      "authentication": {
+        "schemes": ["api-key"],
+        "apiKeyHeader": "Authorization"
+      },
+      "skills": [
+        {
+          "id": "smart-routing",
+          "name": "Smart Request Routing",
+          "description": "Routes AI requests to the optimal provider based on quota, cost, latency, and reliability."
+        },
+        {
+          "id": "quota-management",
+          "name": "Quota & Cost Management",
+          "description": "Tracks and manages API quotas across providers with auto-fallback when quotas are exhausted."
+        },
+        {
+          "id": "provider-discovery",
+          "name": "Provider Discovery",
+          "description": "Discovers providers that can handle a requested capability (chat, images, audio, search, embeddings, rerank, video)."
+        },
+        {
+          "id": "cost-analysis",
+          "name": "Cost Analysis",
+          "description": "Analyzes usage costs by provider and model and returns cost-saving opportunities."
+        },
+        {
+          "id": "health-report",
+          "name": "Health Report",
+          "description": "Summarizes provider health, circuit-breaker state, rate-limit queues, and telemetry into a structured report."
+        },
+        {
+          "id": "list-capabilities",
+          "name": "List Capabilities",
+          "description": "Returns the full catalog of OmniRoute agent skills."
+        }
+      ],
+      "integration": {
+        "type": "a2a-protocol",
+        "transport": "http",
+        "protocolVersion": "1.0",
+        "methods": ["message/send", "message/stream"],
+        "note": "Local loopback service; requires OmniRoute running on localhost:20128"
+      }
+    }
+  ],
+  "delegationRules": {
+    "description": "When to delegate tasks to external A2A agents",
+    "omniroute-a2a": {
+      "useFor": [
+        "provider-health-checks",
+        "quota-status-queries",
+        "cost-reporting",
+        "provider-capability-discovery",
+        "model-routing-optimization"
+      ],
+      "doNotUseFor": [
+        "code-generation",
+        "code-review",
+        "file-operations",
+        "git-operations",
+        "local-testing"
+      ],
+      "authentication": "Requires API key via Authorization header (configured in OmniRoute dashboard)"
+    }
+  }
+}
